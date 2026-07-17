@@ -38,7 +38,27 @@ export const missionGeneratorService = {
       if (mission) recommendedMissions.push(mission);
     }
 
-    // Fallback: If no keywords matched, return a couple of common ones or random ones
+    if (text.includes("business") || text.includes("company") || text.includes("startup") || text.includes("register")) {
+      const mission = mockMissions.find(m => m.id === 'start-business');
+      if (mission) recommendedMissions.push(mission);
+    }
+
+    if (text.includes("school") || text.includes("education") || text.includes("enroll") || text.includes("child")) {
+      const mission = mockMissions.find(m => m.id === 'enroll-school');
+      if (mission) recommendedMissions.push(mission);
+    }
+
+    if (text.includes("travel") || text.includes("visa") || text.includes("trip") || text.includes("fly") || text.includes("exit")) {
+      const mission = mockMissions.find(m => m.id === 'exit-reentry-visa');
+      if (mission) recommendedMissions.push(mission);
+    }
+
+    if (text.includes("passport") || text.includes("lost") || text.includes("stolen") || text.includes("emergency")) {
+      const mission = mockMissions.find(m => m.id === 'report-lost-passport');
+      if (mission) recommendedMissions.push(mission);
+    }
+
+    // Fallback: If no keywords matched, return a couple of common ones
     if (recommendedMissions.length === 0) {
       return [mockMissions[0], mockMissions[1]];
     }

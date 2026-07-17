@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import * as LucideIcons from 'lucide-react';
 import { mockMissions } from '../data/missions';
 import { useMissionContext } from '../context/MissionContext';
 import { scoreService } from '../services/scoreService';
@@ -8,45 +9,61 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs'
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Badge } from '../components/ui/badge';
 import { Checkbox } from '../components/ui/checkbox';
-import { Separator } from '../components/ui/separator';
-import { ArrowLeft, Clock, Banknote, ShieldAlert, FileText, CheckCircle2 } from 'lucide-react';
 import { Button } from '../components/ui/button';
+import { ArrowLeft, Clock, Banknote, FileText, CheckCircle2, ListChecks, FolderOpen } from 'lucide-react';
 
 const EMPTY_ARRAY: string[] = [];
 
+// Circular progress indicator for the readiness score
 const CircularProgressIndicator: React.FC<{ value: number }> = ({ value }) => {
-  const radius = 36;
+  const radius = 44;
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference - (value / 100) * circumference;
 
   return (
     <div className="relative flex items-center justify-center">
-      <svg className="transform -rotate-90 w-24 h-24">
+      <svg className="transform -rotate-90 w-28 h-28">
         <circle
-          cx="48"
-          cy="48"
-          r={radius}
-          stroke="currentColor"
-          strokeWidth="8"
-          fill="transparent"
-          className="text-muted"
+          cx="56" cy="56" r={radius}
+          stroke="currentColor" strokeWidth="8"
+          fill="transparent" className="text-muted"
         />
         <motion.circle
-          cx="48"
-          cy="48"
-          r={radius}
-          stroke="currentColor"
-          strokeWidth="8"
+          cx="56" cy="56" r={radius}
+          stroke="currentColor" strokeWidth="8"
           fill="transparent"
           strokeDasharray={circumference}
+          strokeLinecap="round"
           initial={{ strokeDashoffset: circumference }}
           animate={{ strokeDashoffset }}
-          transition={{ duration: 1, ease: "easeOut" }}
+          transition={{ duration: 1.2, ease: "easeOut" }}
           className="text-primary"
         />
       </svg>
       <div className="absolute flex flex-col items-center justify-center">
-        <span className="text-2xl font-bold text-foreground">{value}</span>
+        <span className="text-3xl font-bold text-foreground">{value}</span>
+        <span className="text-xs text-muted-foreground">%</span>
+      </div>
+    </div>
+  );
+};
+
+// Progress bar component for score breakdown
+const ScoreBar: React.FC<{ label: string; value: number; maxValue: number; delay?: number }> = ({ label, value, maxValue, delay = 0 }) => {
+  const percentage = maxValue > 0 ? Math.round((value / maxValue) * 100) : 0;
+  return (
+    <div className="space-y-1.5">
+      <div className="flex items-center justify-between text-sm">
+        <span className="text-muted-foreground">{label}</span>
+        <span className="font-medium text-foreground">{percentage}%</span>
+      </div>
+      <div className="h-2 bg-muted rounded-full overflow-hidden">
+        <motion.div
+          className="h-full bg-primary rounded-full"
+          initial={{ width: 0 }}
+          animate={{ width: `${percentage}%` }}
+          transition={{ duration: 0.8, delay, ease: "easeOut" }}
+        />
       </div>
     </div>
   );
@@ -72,167 +89,281 @@ export const MissionDashboard: React.FC = () => {
   }, [mission, completedChecklists, completedDocuments, completedDependencies]);
 
   if (!mission) {
-    return <div className="p-8 text-center">Mission not found.</div>;
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[50vh] text-center px-4">
+        <div className="w-16 h-16 bg-muted rounded-2xl flex items-center justify-center mb-6">
+          <FileText className="w-7 h-7 text-muted-foreground" />
+        </div>
+        <h2 className="text-2xl font-bold text-foreground mb-2">Mission not found</h2>
+        <p className="text-muted-foreground mb-6">This mission doesn't exist or has been removed.</p>
+        <Link to="/missions">
+          <Button variant="outline" className="rounded-full gap-2">
+            <ArrowLeft className="w-4 h-4" /> Back to Library
+          </Button>
+        </Link>
+      </div>
+    );
   }
 
   const totalFees = mission.fees.reduce((sum, fee) => sum + fee.amount, 0);
 
+  // Resolve mission icon
+  const iconKey = mission.iconName.split('-').map(p => p.charAt(0).toUpperCase() + p.slice(1)).join('') as keyof typeof LucideIcons;
+  const MissionIcon = (LucideIcons[iconKey] || LucideIcons.FileText) as React.ElementType;
+
   return (
-    <div className="container mx-auto px-4 py-8 max-w-5xl">
-      <Link to="/missions" className="inline-flex items-center text-sm text-muted-foreground hover:text-primary mb-6 transition-colors">
-        <ArrowLeft className="w-4 h-4 mr-2" /> Back to Missions
-      </Link>
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.4 }}
+    >
+      <div className="container mx-auto px-4 py-8 max-w-5xl">
+        <Link to="/missions" className="inline-flex items-center text-sm text-muted-foreground hover:text-primary mb-6 transition-colors gap-2">
+          <ArrowLeft className="w-4 h-4" /> Back to Library
+        </Link>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-        
-        {/* Left Column: Details & Score */}
-        <div className="md:col-span-1 space-y-6">
-          <Card className="bg-surface border-border shadow-md">
-            <CardContent className="pt-6 flex flex-col items-center text-center">
-              <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-4">Readiness Score</h2>
-              <CircularProgressIndicator value={scoreDetails.total} />
-              <p className="text-xs text-muted-foreground mt-4 px-4">
-                Complete checklist items, gather documents, and resolve dependencies to reach 100%.
-              </p>
-            </CardContent>
-          </Card>
+        {/* Mission Summary Hero */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="mb-10 p-8 rounded-2xl border border-border bg-surface shadow-sm gradient-emerald-subtle"
+        >
+          <div className="flex items-start gap-6">
+            <div className="w-14 h-14 bg-primary/10 rounded-2xl flex items-center justify-center text-primary flex-shrink-0">
+              <MissionIcon className="w-7 h-7" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-3 mb-2">
+                <Badge variant="outline" className="rounded-full text-xs">{mission.category}</Badge>
+                <Badge
+                  variant={mission.difficulty === 'Easy' ? 'default' : mission.difficulty === 'Medium' ? 'secondary' : 'destructive'}
+                  className="rounded-full shadow-none font-normal"
+                >
+                  {mission.difficulty}
+                </Badge>
+              </div>
+              <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-3">{mission.title}</h1>
+              <p className="text-lg text-muted-foreground mb-6">{mission.detailedDescription}</p>
 
-          <Card className="bg-surface border-border shadow-sm">
-            <CardHeader>
-              <CardTitle className="text-lg">Overview</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="text-muted-foreground flex items-center gap-2"><Clock className="w-4 h-4"/> Duration</span>
-                <span className="font-medium">{mission.estimatedDurationDays} Days</span>
+              {/* Quick stats row */}
+              <div className="flex flex-wrap gap-6 text-sm">
+                <div className="flex items-center gap-2 text-muted-foreground">
+                  <Clock className="w-4 h-4" />
+                  <span><strong className="text-foreground">{mission.estimatedDurationDays}</strong> days</span>
+                </div>
+                <div className="flex items-center gap-2 text-muted-foreground">
+                  <Banknote className="w-4 h-4" />
+                  <span><strong className="text-foreground">{totalFees}</strong> SAR est.</span>
+                </div>
+                <div className="flex items-center gap-2 text-muted-foreground">
+                  <ListChecks className="w-4 h-4" />
+                  <span><strong className="text-foreground">{mission.checklist.length}</strong> steps</span>
+                </div>
+                <div className="flex items-center gap-2 text-muted-foreground">
+                  <FolderOpen className="w-4 h-4" />
+                  <span><strong className="text-foreground">{mission.documents.length}</strong> documents</span>
+                </div>
               </div>
-              <Separator />
-              <div className="flex items-center justify-between">
-                <span className="text-muted-foreground flex items-center gap-2"><Banknote className="w-4 h-4"/> Est. Fees</span>
-                <span className="font-medium">{totalFees} SAR</span>
-              </div>
-              <Separator />
-              <div className="flex items-center justify-between">
-                <span className="text-muted-foreground flex items-center gap-2"><ShieldAlert className="w-4 h-4"/> Difficulty</span>
-                <Badge variant={mission.difficulty === 'Easy' ? 'default' : 'secondary'}>{mission.difficulty}</Badge>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Right Column: Main Content Area */}
-        <div className="md:col-span-2">
-          <div className="mb-8">
-            <h1 className="text-4xl font-bold text-foreground mb-4">{mission.title}</h1>
-            <p className="text-lg text-muted-foreground">{mission.detailedDescription}</p>
+            </div>
           </div>
+        </motion.div>
 
-          <Tabs defaultValue="checklist" className="w-full">
-            <TabsList className="w-full justify-start border-b border-border rounded-none h-auto p-0 bg-transparent mb-6">
-              <TabsTrigger value="checklist" className="data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none px-6 py-3 data-[state=active]:shadow-none bg-transparent">Checklist</TabsTrigger>
-              <TabsTrigger value="documents" className="data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none px-6 py-3 data-[state=active]:shadow-none bg-transparent flex items-center gap-2">
-                Documents <Badge variant="secondary" className="ml-1 rounded-full">{mission.documents.length}</Badge>
-              </TabsTrigger>
-              <TabsTrigger value="dependencies" className="data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none px-6 py-3 data-[state=active]:shadow-none bg-transparent">Dependencies</TabsTrigger>
-              <TabsTrigger value="fees" className="data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none px-6 py-3 data-[state=active]:shadow-none bg-transparent">Fees</TabsTrigger>
-            </TabsList>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          
+          {/* Left Column: Score & Breakdown */}
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.2, duration: 0.5 }}
+            className="md:col-span-1 space-y-6"
+          >
+            <Card className="bg-surface border-border shadow-sm">
+              <CardContent className="pt-6 flex flex-col items-center text-center">
+                <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-4">Readiness Score</h2>
+                <CircularProgressIndicator value={scoreDetails.total} />
+                <p className="text-xs text-muted-foreground mt-4 px-4">
+                  Complete checklist items, gather documents, and resolve dependencies to reach 100%.
+                </p>
+              </CardContent>
+            </Card>
 
-            <TabsContent value="checklist" className="mt-0 outline-none">
-              <Card className="border-border shadow-sm bg-surface">
-                <CardContent className="p-0">
-                  {mission.checklist.map((item) => {
-                    const isChecked = completedChecklists.includes(item.id);
-                    return (
-                      <div key={item.id} className="flex items-start p-6 border-b border-border/50 last:border-0 hover:bg-muted/30 transition-colors">
-                        <Checkbox 
-                          id={item.id} 
-                          checked={isChecked}
-                          onCheckedChange={() => toggleChecklist(mission.id, item.id)}
-                          className="mt-1 w-5 h-5 rounded-md"
-                        />
-                        <div className="ml-4 flex-1">
-                          <label htmlFor={item.id} className={`text-base font-medium cursor-pointer transition-colors ${isChecked ? 'text-muted-foreground line-through' : 'text-foreground'}`}>
-                            {item.title}
-                          </label>
-                          <p className="text-sm text-muted-foreground mt-1">{item.description}</p>
-                        </div>
-                        {item.estimatedTimeMinutes && (
-                          <div className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded-md ml-4 whitespace-nowrap">
-                            ~{item.estimatedTimeMinutes} min
+            {/* Score Breakdown */}
+            <Card className="bg-surface border-border shadow-sm">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Score Breakdown</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-5">
+                <ScoreBar label="Checklist" value={scoreDetails.checklistScore} maxValue={50} delay={0.3} />
+                <ScoreBar label="Documents" value={scoreDetails.documentsScore} maxValue={30} delay={0.45} />
+                <ScoreBar label="Dependencies" value={scoreDetails.dependenciesScore} maxValue={20} delay={0.6} />
+              </CardContent>
+            </Card>
+          </motion.div>
+
+          {/* Right Column: Tabs */}
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.3, duration: 0.5 }}
+            className="md:col-span-2"
+          >
+            <Tabs defaultValue="checklist" className="w-full">
+              <TabsList className="w-full justify-start border-b border-border rounded-none h-auto p-0 bg-transparent mb-6">
+                <TabsTrigger value="checklist" className="data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none px-6 py-3 data-[state=active]:shadow-none bg-transparent">Checklist</TabsTrigger>
+                <TabsTrigger value="documents" className="data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none px-6 py-3 data-[state=active]:shadow-none bg-transparent flex items-center gap-2">
+                  Documents <Badge variant="secondary" className="ml-1 rounded-full">{mission.documents.length}</Badge>
+                </TabsTrigger>
+                <TabsTrigger value="dependencies" className="data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none px-6 py-3 data-[state=active]:shadow-none bg-transparent">Dependencies</TabsTrigger>
+                <TabsTrigger value="fees" className="data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none px-6 py-3 data-[state=active]:shadow-none bg-transparent">Fees</TabsTrigger>
+              </TabsList>
+
+              <TabsContent value="checklist" className="mt-0 outline-none">
+                <Card className="border-border shadow-sm bg-surface">
+                  <CardContent className="p-0">
+                    {mission.checklist.map((item, index) => {
+                      const isChecked = completedChecklists.includes(item.id);
+                      return (
+                        <motion.div
+                          key={item.id}
+                          initial={{ opacity: 0, x: -10 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: index * 0.05, duration: 0.3 }}
+                          className="flex items-start p-6 border-b border-border/50 last:border-0 hover:bg-muted/30 transition-colors"
+                        >
+                          <Checkbox 
+                            id={item.id} 
+                            checked={isChecked}
+                            onCheckedChange={() => toggleChecklist(mission.id, item.id)}
+                            className="mt-1 w-5 h-5 rounded-md"
+                          />
+                          <div className="ml-4 flex-1">
+                            <label htmlFor={item.id} className={`text-base font-medium cursor-pointer transition-colors ${isChecked ? 'text-muted-foreground line-through' : 'text-foreground'}`}>
+                              {item.title}
+                            </label>
+                            <p className="text-sm text-muted-foreground mt-1">{item.description}</p>
                           </div>
-                        )}
+                          {item.estimatedTimeMinutes ? (
+                            <div className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded-md ml-4 whitespace-nowrap">
+                              ~{item.estimatedTimeMinutes} min
+                            </div>
+                          ) : null}
+                        </motion.div>
+                      );
+                    })}
+                    {mission.checklist.length === 0 && (
+                      <div className="p-8 text-center">
+                        <p className="text-muted-foreground">No checklist items for this mission.</p>
                       </div>
+                    )}
+                  </CardContent>
+                </Card>
+              </TabsContent>
+
+              <TabsContent value="documents" className="mt-0 outline-none">
+                <div className="grid gap-4">
+                  {mission.documents.map((doc, index) => {
+                    const isChecked = completedDocuments.includes(doc.id);
+                    return (
+                      <motion.div
+                        key={doc.id}
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: index * 0.07, duration: 0.3 }}
+                      >
+                        <Card
+                          className={`border-border shadow-sm transition-all cursor-pointer ${isChecked ? 'bg-primary/5 border-primary/20' : 'bg-surface hover:border-primary/50'}`}
+                          onClick={() => toggleDocument(mission.id, doc.id)}
+                        >
+                          <CardContent className="p-6 flex items-start">
+                            <div className="mr-4 mt-1 text-primary">
+                              {isChecked ? <CheckCircle2 className="w-6 h-6" /> : <FileText className="w-6 h-6 text-muted-foreground" />}
+                            </div>
+                            <div className="flex-1">
+                              <h3 className={`font-medium ${isChecked ? 'text-primary' : 'text-foreground'}`}>{doc.name}</h3>
+                              <p className="text-sm text-muted-foreground mt-1">{doc.description}</p>
+                              <Badge variant="outline" className="mt-3 text-xs">{doc.type}</Badge>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      </motion.div>
                     );
                   })}
-                </CardContent>
-              </Card>
-            </TabsContent>
+                  {mission.documents.length === 0 && (
+                    <div className="p-8 text-center">
+                      <p className="text-muted-foreground">No documents required for this mission.</p>
+                    </div>
+                  )}
+                </div>
+              </TabsContent>
 
-            <TabsContent value="documents" className="mt-0 outline-none">
-              <div className="grid gap-4">
-                {mission.documents.map(doc => {
-                  const isChecked = completedDocuments.includes(doc.id);
-                  return (
-                    <Card key={doc.id} className={`border-border shadow-sm transition-colors cursor-pointer ${isChecked ? 'bg-primary/5 border-primary/20' : 'bg-surface hover:border-primary/50'}`} onClick={() => toggleDocument(mission.id, doc.id)}>
-                      <CardContent className="p-6 flex items-start">
-                         <div className="mr-4 mt-1 text-primary">
-                           {isChecked ? <CheckCircle2 className="w-6 h-6" /> : <FileText className="w-6 h-6 text-muted-foreground" />}
-                         </div>
-                         <div className="flex-1">
-                           <h3 className={`font-medium ${isChecked ? 'text-primary' : 'text-foreground'}`}>{doc.name}</h3>
-                           <p className="text-sm text-muted-foreground mt-1">{doc.description}</p>
-                           <Badge variant="outline" className="mt-3 text-xs">{doc.type}</Badge>
-                         </div>
-                      </CardContent>
-                    </Card>
-                  )
-                })}
-                {mission.documents.length === 0 && <p className="text-muted-foreground p-4">No documents required for this mission.</p>}
-              </div>
-            </TabsContent>
+              <TabsContent value="dependencies" className="mt-0 outline-none">
+                <div className="grid gap-4">
+                  {mission.dependencies.map((dep, index) => {
+                    const isChecked = completedDependencies.includes(dep.missionId);
+                    return (
+                      <motion.div
+                        key={dep.missionId}
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: index * 0.07, duration: 0.3 }}
+                      >
+                        <Card className="border-border shadow-sm bg-surface">
+                          <CardContent className="p-6 flex items-center justify-between">
+                            <div>
+                              <h3 className="font-medium text-foreground">{dep.name}</h3>
+                              <Badge variant={dep.status === 'Required' ? 'destructive' : 'secondary'} className="mt-2 text-xs">{dep.status}</Badge>
+                            </div>
+                            <Button 
+                              variant={isChecked ? "outline" : "default"}
+                              onClick={() => toggleDependency(mission.id, dep.missionId)}
+                            >
+                              {isChecked ? 'Mark Incomplete' : 'Mark Resolved'}
+                            </Button>
+                          </CardContent>
+                        </Card>
+                      </motion.div>
+                    );
+                  })}
+                  {mission.dependencies.length === 0 && (
+                    <div className="p-8 text-center">
+                      <p className="text-muted-foreground">No prerequisite missions. You can start right away.</p>
+                    </div>
+                  )}
+                </div>
+              </TabsContent>
 
-            <TabsContent value="dependencies" className="mt-0 outline-none">
-               <div className="grid gap-4">
-                {mission.dependencies.map(dep => {
-                  const isChecked = completedDependencies.includes(dep.missionId);
-                  return (
-                    <Card key={dep.missionId} className="border-border shadow-sm bg-surface">
-                      <CardContent className="p-6 flex items-center justify-between">
-                         <div>
-                           <h3 className="font-medium text-foreground">{dep.name}</h3>
-                           <Badge variant={dep.status === 'Required' ? 'destructive' : 'secondary'} className="mt-2 text-xs">{dep.status}</Badge>
-                         </div>
-                         <Button 
-                           variant={isChecked ? "outline" : "default"}
-                           onClick={() => toggleDependency(mission.id, dep.missionId)}
-                         >
-                           {isChecked ? 'Mark Incomplete' : 'Mark Resolved'}
-                         </Button>
-                      </CardContent>
-                    </Card>
-                  )
-                })}
-                {mission.dependencies.length === 0 && <p className="text-muted-foreground p-4">No prerequisite missions.</p>}
-              </div>
-            </TabsContent>
-
-            <TabsContent value="fees" className="mt-0 outline-none">
-               <Card className="border-border shadow-sm bg-surface">
+              <TabsContent value="fees" className="mt-0 outline-none">
+                <Card className="border-border shadow-sm bg-surface">
                   <CardContent className="p-0">
                     {mission.fees.map((fee, index) => (
-                      <div key={index} className="flex justify-between items-center p-6 border-b border-border/50 last:border-0">
+                      <motion.div
+                        key={index}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ delay: index * 0.07, duration: 0.3 }}
+                        className="flex justify-between items-center p-6 border-b border-border/50 last:border-0"
+                      >
                         <span className="font-medium text-foreground">{fee.name}</span>
                         <span className="font-semibold">{fee.amount} <span className="text-muted-foreground text-sm font-normal">{fee.currency}</span></span>
-                      </div>
+                      </motion.div>
                     ))}
+                    {mission.fees.length > 0 && (
+                      <div className="flex justify-between items-center p-6 bg-muted/30">
+                        <span className="font-semibold text-foreground">Estimated Total</span>
+                        <span className="font-bold text-lg text-primary">{totalFees} <span className="text-sm font-normal text-muted-foreground">SAR</span></span>
+                      </div>
+                    )}
                     {mission.fees.length === 0 && <p className="text-muted-foreground p-6">No fees applicable.</p>}
                   </CardContent>
-               </Card>
-            </TabsContent>
+                </Card>
+              </TabsContent>
 
-          </Tabs>
+            </Tabs>
+          </motion.div>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 };

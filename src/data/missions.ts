@@ -134,5 +134,137 @@ export const mockMissions: Mission[] = [
       { id: 'chk-21', title: 'Accept Contract', description: 'Review and accept the digital contract sent to you via SMS/Ejar.', estimatedTimeMinutes: 15 },
       { id: 'chk-22', title: 'Pay Rent & Commission', description: 'Transfer the first payment and office commission.', estimatedTimeMinutes: 10 }
     ]
+  },
+  {
+    id: 'start-business',
+    title: 'Start a Business',
+    shortDescription: 'Register your company and obtain all required commercial licenses.',
+    detailedDescription: 'Complete guide to establishing a business entity in Saudi Arabia — from choosing a legal structure to obtaining your commercial registration (CR) and municipal license.',
+    iconName: 'building-2',
+    category: 'Business',
+    difficulty: 'Hard',
+    estimatedDurationDays: 21,
+    fees: [
+      { name: 'Commercial Registration (CR)', amount: 1200, currency: 'SAR' },
+      { name: 'Chamber of Commerce Subscription', amount: 1500, currency: 'SAR' },
+      { name: 'Municipal License', amount: 500, currency: 'SAR' }
+    ],
+    documents: [
+      { id: 'doc-13', name: 'National ID / Iqama', description: 'Valid identification document for the business owner.', type: 'Identity' },
+      { id: 'doc-14', name: 'Lease Agreement (Ejar)', description: 'Registered office lease contract via the Ejar platform.', type: 'Legal' },
+      { id: 'doc-15', name: 'Articles of Association', description: 'Required for partnerships and LLC structures.', type: 'Legal' },
+      { id: 'doc-16', name: 'Investment License (MISA)', description: 'Required for foreign investors via the Ministry of Investment.', type: 'Legal' }
+    ],
+    dependencies: [
+      { missionId: 'rent-apartment', name: 'Registered Office Space', status: 'Required' }
+    ],
+    checklist: [
+      { id: 'chk-23', title: 'Choose Business Structure', description: 'Decide between sole proprietorship, LLC, or branch office.', estimatedTimeMinutes: 120 },
+      { id: 'chk-24', title: 'Reserve Trade Name', description: 'Reserve your company name via the Ministry of Commerce portal.', estimatedTimeMinutes: 15 },
+      { id: 'chk-25', title: 'Draft Articles of Association', description: 'Prepare legal founding documents with a licensed attorney.', estimatedTimeMinutes: 240 },
+      { id: 'chk-26', title: 'Obtain Commercial Registration', description: 'Register online through the MC portal and pay the CR fee.', estimatedTimeMinutes: 30 },
+      { id: 'chk-27', title: 'Subscribe to Chamber of Commerce', description: 'Register with your local Chamber and pay annual subscription.', estimatedTimeMinutes: 20 },
+      { id: 'chk-28', title: 'Obtain Municipal License', description: 'Apply through the Balady platform for your business activity license.', estimatedTimeMinutes: 60 }
+    ]
+  },
+  {
+    id: 'enroll-school',
+    title: 'Enroll Child in School',
+    shortDescription: 'Register your children in public or private schools in Saudi Arabia.',
+    detailedDescription: 'Navigate the Noor system for public schools or direct enrollment for private/international schools. Covers age requirements, document attestation, and registration deadlines.',
+    iconName: 'graduation-cap',
+    category: 'Education',
+    difficulty: 'Medium',
+    estimatedDurationDays: 14,
+    fees: [
+      { name: 'Private School Tuition Deposit', amount: 5000, currency: 'SAR' },
+      { name: 'Uniform & Materials', amount: 800, currency: 'SAR' }
+    ],
+    documents: [
+      { id: 'doc-17', name: 'Birth Certificate (Attested)', description: 'Attested and translated birth certificate for each child.', type: 'Legal' },
+      { id: 'doc-18', name: 'Previous School Records', description: 'Transcripts or report cards from the last school attended.', type: 'Other' },
+      { id: 'doc-19', name: 'Vaccination Records', description: 'Up-to-date immunization records as per MOH requirements.', type: 'Other' },
+      { id: 'doc-20', name: 'Child Iqama', description: 'Valid residency permit for the child.', type: 'Identity' }
+    ],
+    dependencies: [
+      { missionId: 'bring-family', name: 'Family Visa Completed', status: 'Required' }
+    ],
+    checklist: [
+      { id: 'chk-29', title: 'Research Schools', description: 'Compare public, private, and international schools in your area.', estimatedTimeMinutes: 180 },
+      { id: 'chk-30', title: 'Visit Shortlisted Schools', description: 'Schedule visits and interview with admissions offices.', estimatedTimeMinutes: 240 },
+      { id: 'chk-31', title: 'Register on Noor (Public)', description: 'Create an account on the Noor system for public school enrollment.', estimatedTimeMinutes: 30 },
+      { id: 'chk-32', title: 'Submit Application', description: 'Submit the complete application with all required documents.', estimatedTimeMinutes: 45 },
+      { id: 'chk-33', title: 'Pay Tuition Deposit', description: 'Pay the required deposit to secure the enrollment spot.', estimatedTimeMinutes: 15 }
+    ]
+  },
+  {
+    id: 'exit-reentry-visa',
+    title: 'Exit & Re-entry Visa',
+    shortDescription: 'Apply for a visa to travel outside Saudi Arabia and return.',
+    detailedDescription: 'Process for obtaining a single or multiple exit/re-entry visa through Absher, including employer approval requirements and travel insurance.',
+    iconName: 'plane',
+    category: 'Travel',
+    difficulty: 'Easy',
+    estimatedDurationDays: 2,
+    fees: [
+      { name: 'Single Exit/Re-entry (2 months)', amount: 200, currency: 'SAR' },
+      { name: 'Multiple Exit/Re-entry (6 months)', amount: 500, currency: 'SAR' }
+    ],
+    documents: [
+      { id: 'doc-21', name: 'Valid Iqama', description: 'Must have at least 60 days validity remaining.', type: 'Identity' },
+      { id: 'doc-22', name: 'Travel Insurance', description: 'Required travel medical insurance for the trip duration.', type: 'Financial' }
+    ],
+    dependencies: [
+      { missionId: 'renew-iqama', name: 'Valid Iqama', status: 'Required' }
+    ],
+    checklist: [
+      { id: 'chk-34', title: 'Check Iqama Validity', description: 'Ensure your Iqama will be valid during your planned travel and return dates.', estimatedTimeMinutes: 5 },
+      { id: 'chk-35', title: 'Request via Absher', description: 'Apply for the exit/re-entry visa through your Absher account.', estimatedTimeMinutes: 15 },
+      { id: 'chk-36', title: 'Employer Approval', description: 'Wait for your employer to approve the visa request on Muqeem.', estimatedTimeMinutes: 0 },
+      { id: 'chk-37', title: 'Purchase Travel Insurance', description: 'Buy travel insurance covering your destination and trip duration.', estimatedTimeMinutes: 20 }
+    ]
+  },
+  {
+    id: 'report-lost-passport',
+    title: 'Report Lost Passport',
+    shortDescription: 'Emergency steps to report and replace a lost or stolen passport.',
+    detailedDescription: 'Immediate action guide for reporting a lost passport to Saudi police, notifying your embassy, and obtaining an emergency travel document or replacement passport.',
+    iconName: 'shield-alert',
+    category: 'Emergency',
+    difficulty: 'Hard',
+    estimatedDurationDays: 15,
+    fees: [
+      { name: 'Police Report Fee', amount: 0, currency: 'SAR' },
+      { name: 'Emergency Passport (varies by country)', amount: 500, currency: 'SAR' },
+      { name: 'Iqama Re-issue Fee', amount: 1000, currency: 'SAR' }
+    ],
+    documents: [
+      { id: 'doc-23', name: 'Police Report', description: 'File a report at the nearest police station immediately.', type: 'Legal' },
+      { id: 'doc-24', name: 'Passport Photos', description: 'Recent passport-size photographs (white background).', type: 'Other' },
+      { id: 'doc-25', name: 'Iqama Copy', description: 'Copy of your Iqama or Iqama number for identity verification.', type: 'Identity' },
+      { id: 'doc-26', name: 'Embassy Application Form', description: 'Complete the emergency passport application form from your embassy.', type: 'Other' }
+    ],
+    dependencies: [],
+    checklist: [
+      { id: 'chk-38', title: 'File Police Report', description: 'Go to the nearest police station and file a lost document report immediately.', estimatedTimeMinutes: 120 },
+      { id: 'chk-39', title: 'Notify Your Embassy', description: 'Contact your embassy or consulate to report the loss and begin replacement process.', estimatedTimeMinutes: 60 },
+      { id: 'chk-40', title: 'Apply for Emergency Passport', description: 'Submit the emergency passport application with required photos and police report.', estimatedTimeMinutes: 90 },
+      { id: 'chk-41', title: 'Update Iqama Records', description: 'Employer must update your passport details on Muqeem once you receive the new passport.', estimatedTimeMinutes: 30 },
+      { id: 'chk-42', title: 'Update Absher Profile', description: 'Ensure all government portals reflect your new passport number.', estimatedTimeMinutes: 20 }
+    ]
   }
 ];
+
+export const missionCategories = [
+  'Employment',
+  'Residency',
+  'Family',
+  'Transportation',
+  'Housing',
+  'Business',
+  'Education',
+  'Travel',
+  'Emergency'
+] as const;
+
+export type MissionCategory = typeof missionCategories[number];
