@@ -241,58 +241,65 @@ export const MissionGenerator: React.FC = () => {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.1, duration: 0.5 }}
-                className="max-w-3xl mx-auto mb-8 p-6 rounded-2xl bg-surface border border-border shadow-sm"
+                className="max-w-4xl mx-auto mb-6 p-6 rounded-2xl bg-surface border border-border shadow-sm"
               >
-                <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                    <Sparkles className="w-5 h-5 text-primary" />
+                {/* Header row */}
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                    <Sparkles className="w-4 h-4 text-primary" />
                   </div>
-                  <div className="flex-1">
-                    <h3 className="text-xl font-semibold text-foreground flex items-center gap-2 mb-4">
-                      AI Understanding
-                      <Badge variant="outline" className="text-xs bg-surface shadow-none text-primary border-primary/30">
-                        {Math.round(aiAnalysis.confidence * 96)}% Confidence
-                      </Badge>
-                    </h3>
-                    
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-2 gap-x-4 mb-4 text-sm">
-                      <div className="flex items-center gap-2 text-muted-foreground">
-                        <span className="font-medium text-foreground">Detected Goal:</span> {aiAnalysis.lifeEvent}
-                      </div>
-                      <div className="flex items-center gap-2 text-muted-foreground">
-                        <span className="font-medium text-foreground">Category:</span> {aiAnalysis.category}
-                      </div>
-                      <div className="flex items-center gap-2 text-muted-foreground sm:col-span-2">
-                        <span className="font-medium text-foreground">Mission Availability:</span> 
-                        {aiAnalysis.missionAvailability === 'Available' ? (
-                          <span className="text-emerald-600">Missions Available</span>
-                        ) : (
-                          <span className="text-amber-600">No dedicated mission is currently available.</span>
-                        )}
-                      </div>
-                    </div>
+                  <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
+                    AI Understanding
+                    <Badge variant="outline" className="text-xs bg-surface shadow-none text-primary border-primary/30">
+                      {Math.round(aiAnalysis.confidence * 96)}% Confidence
+                    </Badge>
+                  </h3>
+                </div>
 
-                    <div className="space-y-2 mt-4 pt-4 border-t border-border/50">
-                      <p className="text-sm font-medium text-foreground">Explanation:</p>
-                      <p className="text-muted-foreground text-sm leading-relaxed">
-                        {aiAnalysis.summary}
-                      </p>
-                    </div>
-                    
-                    {aiAnalysis.missionAvailability === 'Available' && aiAnalysis.personalization.notes.length > 0 && (
-                      <div className="space-y-2 mt-4 pt-4 border-t border-border/50">
-                        <p className="text-sm font-medium text-foreground">Personalized Notes:</p>
-                        <ul className="space-y-1">
-                          {aiAnalysis.personalization.notes.map((note, idx) => (
-                            <li key={idx} className="flex items-start gap-2 text-sm text-muted-foreground">
-                              <span className="text-primary mt-0.5">•</span>
-                              {note}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
+                {/* Meta fields in a single row */}
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-1.5 text-sm mb-4 pb-4 border-b border-border/50">
+                  <div className="flex items-center gap-1.5 text-muted-foreground">
+                    <span className="font-medium text-foreground">Detected Goal:</span> {aiAnalysis.lifeEvent}
+                  </div>
+                  <div className="flex items-center gap-1.5 text-muted-foreground">
+                    <span className="font-medium text-foreground">Category:</span> {aiAnalysis.category}
+                  </div>
+                  <div className="flex items-center gap-1.5 text-muted-foreground">
+                    <span className="font-medium text-foreground">Mission Availability:</span>
+                    {aiAnalysis.missionAvailability === 'Available' ? (
+                      <span className="text-emerald-600">Missions Available</span>
+                    ) : (
+                      <span className="text-amber-600">No dedicated mission currently available.</span>
                     )}
                   </div>
+                </div>
+
+                {/* Two-column body: Explanation | Personalized Notes */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2">Explanation</p>
+                    <p className="text-sm text-muted-foreground leading-relaxed">{aiAnalysis.summary}</p>
+                  </div>
+
+                  {aiAnalysis.missionAvailability === 'Available' && aiAnalysis.personalization.notes.length > 0 && (
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2">Personalized Notes</p>
+                      <ul className="space-y-1.5">
+                        {aiAnalysis.personalization.notes.map((note, idx) => (
+                          <li key={idx} className="flex items-start gap-2 text-sm text-muted-foreground">
+                            <span className="text-primary mt-0.5 shrink-0">•</span>
+                            {note}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  {aiAnalysis.missionAvailability === 'Unavailable' && (
+                    <div className="flex items-center justify-center">
+                      <p className="text-sm text-muted-foreground italic">More missions are coming soon. In the meantime, you can always ask our <span className="font-semibold">Mission Guide</span> for help.</p>
+                    </div>
+                  )}
                 </div>
               </motion.div>
 
@@ -365,7 +372,7 @@ export const MissionGenerator: React.FC = () => {
 
               <div className="text-center">
                 <Button variant="ghost" onClick={handleReset} className="rounded-full px-6 gap-2 text-muted-foreground">
-                  Start a new journey
+                  Start another journey
                 </Button>
               </div>
             </motion.div>

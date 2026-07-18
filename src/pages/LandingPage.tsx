@@ -1,9 +1,45 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Button } from '../components/ui/button';
 import { Sparkles, ArrowRight } from 'lucide-react';
 import missionSaudiLogo from '../assets/logo_2.png';
+
+const subtitles = [
+  'Navigate life in Saudi with confidence.',
+  'Stop worrying about processes — we guide you.',
+  'Every journey begins with a mission.',
+];
+
+const SubtitleCycler: React.FC = () => {
+  const [index, setIndex] = useState(0);
+  const [visible, setVisible] = useState(true);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setVisible(false);
+      setTimeout(() => {
+        setIndex(prev => (prev + 1) % subtitles.length);
+        setVisible(true);
+      }, 500);
+    }, 3000);
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <div className="h-8 md:h-10 flex items-center justify-center mb-4">
+      <p
+        style={{
+          transition: 'opacity 0.5s ease',
+          opacity: visible ? 1 : 0,
+        }}
+        className="text-sm md:text-lg text-muted-foreground font-light text-center"
+      >
+        {subtitles[index]}
+      </p>
+    </div>
+  );
+};
 
 export const LandingPage: React.FC = () => {
   return (
@@ -39,14 +75,7 @@ export const LandingPage: React.FC = () => {
           <span style={{ color: '#C9A84C' }}>SAUDI</span>
         </motion.h1>
         
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.35, duration: 0.6 }}
-          className="text-sm md:text-lg text-muted-foreground mb-4 max-w-2xl font-light"
-        >
-          Navigate life in Saudi. Stop worrying about processes and let us guide you through every step of your journey.
-        </motion.p>
+        <SubtitleCycler />
 
         <motion.p
           initial={{ opacity: 0 }}

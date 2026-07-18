@@ -106,6 +106,7 @@ export const MissionDashboard: React.FC = () => {
   }
 
   const totalFees = mission.fees.reduce((sum, fee) => sum + fee.amount, 0);
+  const isCompleted = scoreDetails.total === 100;
 
   // Resolve mission icon
   const iconKey = mission.iconName.split('-').map(p => p.charAt(0).toUpperCase() + p.slice(1)).join('') as keyof typeof LucideIcons;
@@ -163,28 +164,32 @@ export const MissionDashboard: React.FC = () => {
                 </div>
                 <div className="flex items-center gap-2 text-muted-foreground">
                   <FolderOpen className="w-4 h-4" />
-                  <span><strong className="text-foreground">{mission.documents.length}</strong> documents</span>
+                  <span><strong className="text-foreground">{mission.documents.length}</strong> docs</span>
                 </div>
               </div>
             </div>
           </div>
         </motion.div>
+      </div>
 
+      <div className="container mx-auto px-4 max-w-5xl -mt-12 relative z-10">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           
-          {/* Left Column: Score & Breakdown */}
+          {/* Left Column: Stats & Progress */}
           <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.2, duration: 0.5 }}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
             className="md:col-span-1 space-y-6"
           >
-            <Card className="bg-surface border-border shadow-sm">
-              <CardContent className="pt-6 flex flex-col items-center text-center">
-                <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-4">Readiness Score</h2>
+            {/* Readiness Score Card */}
+            <Card className="bg-surface border-border shadow-md overflow-hidden relative">
+              <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent pointer-events-none" />
+              <CardContent className="p-8 flex flex-col items-center text-center">
+                <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-6">Mission Progress</h3>
                 <CircularProgressIndicator value={scoreDetails.total} />
-                <p className="text-xs text-muted-foreground mt-4 px-4">
-                  Complete checklist items, gather documents, and resolve dependencies to reach 100%.
+                <p className="text-sm text-muted-foreground mt-6">
+                  {isCompleted ? "You're all set!" : "Follow the steps to complete your mission 100%"}
                 </p>
               </CardContent>
             </Card>
@@ -192,10 +197,10 @@ export const MissionDashboard: React.FC = () => {
             {/* Score Breakdown */}
             <Card className="bg-surface border-border shadow-sm">
               <CardHeader className="pb-3">
-                <CardTitle className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Score Breakdown</CardTitle>
+                <CardTitle className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Progress</CardTitle>
               </CardHeader>
               <CardContent className="space-y-5">
-                <ScoreBar label="Checklist" value={scoreDetails.checklistScore} maxValue={50} delay={0.3} />
+                <ScoreBar label="Actions" value={scoreDetails.checklistScore} maxValue={50} delay={0.3} />
                 <ScoreBar label="Documents" value={scoreDetails.documentsScore} maxValue={30} delay={0.45} />
                 <ScoreBar label="Dependencies" value={scoreDetails.dependenciesScore} maxValue={20} delay={0.6} />
               </CardContent>
@@ -207,17 +212,19 @@ export const MissionDashboard: React.FC = () => {
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.3, duration: 0.5 }}
-            className="md:col-span-2"
+            className="md:col-span-2 overflow-hidden"
           >
             <Tabs defaultValue="checklist" className="w-full">
-              <TabsList className="w-full justify-start border-b border-border rounded-none h-auto p-0 bg-transparent mb-6">
-                <TabsTrigger value="checklist" className="data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none px-6 py-3 data-[state=active]:shadow-none bg-transparent">Checklist</TabsTrigger>
-                <TabsTrigger value="documents" className="data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none px-6 py-3 data-[state=active]:shadow-none bg-transparent flex items-center gap-2">
-                  Documents <Badge variant="secondary" className="ml-1 rounded-full">{mission.documents.length}</Badge>
-                </TabsTrigger>
-                <TabsTrigger value="dependencies" className="data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none px-6 py-3 data-[state=active]:shadow-none bg-transparent">Dependencies</TabsTrigger>
-                <TabsTrigger value="fees" className="data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none px-6 py-3 data-[state=active]:shadow-none bg-transparent">Fees</TabsTrigger>
-              </TabsList>
+              <div className="w-full overflow-x-auto no-scrollbar mb-6 border-b border-border">
+                <TabsList className="w-max min-w-full justify-start h-auto p-0 bg-transparent inline-flex">
+                  <TabsTrigger value="checklist" className="data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none px-4 sm:px-6 py-3 data-[state=active]:shadow-none bg-transparent whitespace-nowrap">Actions</TabsTrigger>
+                  <TabsTrigger value="documents" className="data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none px-4 sm:px-6 py-3 data-[state=active]:shadow-none bg-transparent flex items-center gap-2 whitespace-nowrap">
+                    Documents <Badge variant="secondary" className="ml-1 rounded-full">{mission.documents.length}</Badge>
+                  </TabsTrigger>
+                  <TabsTrigger value="dependencies" className="data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none px-4 sm:px-6 py-3 data-[state=active]:shadow-none bg-transparent whitespace-nowrap">Dependencies</TabsTrigger>
+                  <TabsTrigger value="fees" className="data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none px-4 sm:px-6 py-3 data-[state=active]:shadow-none bg-transparent whitespace-nowrap">Fees</TabsTrigger>
+                </TabsList>
+              </div>
 
               <TabsContent value="checklist" className="mt-0 outline-none">
                 <Card className="border-border shadow-sm bg-surface">
