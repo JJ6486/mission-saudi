@@ -2,7 +2,8 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { Button } from '../components/ui/button';
-import { Sparkles, ArrowRight, Compass } from 'lucide-react';
+import { Sparkles, ArrowRight } from 'lucide-react';
+import missionSaudiLogo from '../assets/logo_2.png';
 
 export const LandingPage: React.FC = () => {
   return (
@@ -23,9 +24,9 @@ export const LandingPage: React.FC = () => {
           initial={{ scale: 0.5, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ delay: 0.1, duration: 0.5, type: 'spring', stiffness: 200 }}
-          className="w-20 h-20 gradient-emerald rounded-3xl flex items-center justify-center mb-10 shadow-lg"
+          className="w-35 h-35 rounded-3xl flex items-center justify-center mb-10 shadow-lg"
         >
-          <Compass className="w-10 h-10 text-white" />
+          <img src={missionSaudiLogo} alt="Logo" className='w-35 h-35 rounded-2xl'/>
         </motion.div>
         
         <motion.h1
@@ -34,16 +35,17 @@ export const LandingPage: React.FC = () => {
           transition={{ delay: 0.2, duration: 0.6 }}
           className="text-5xl md:text-7xl font-bold tracking-tight text-foreground mb-6"
         >
-          Mission Saudi
+          <span style={{ color: '#0A5C4F' }}>MISSION</span>{'  '}
+          <span style={{ color: '#C9A84C' }}>SAUDI</span>
         </motion.h1>
         
         <motion.p
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.35, duration: 0.6 }}
-          className="text-xl md:text-2xl text-muted-foreground mb-4 max-w-2xl font-light"
+          className="text-sm md:text-lg text-muted-foreground mb-4 max-w-2xl font-light"
         >
-          Navigate life in Saudi with confidence. Stop worrying about processes and let us guide you through every step of your journey.
+          Navigate life in Saudi. Stop worrying about processes and let us guide you through every step of your journey.
         </motion.p>
 
         <motion.p

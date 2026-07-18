@@ -6,8 +6,10 @@ import { Sparkles, Clock, FileText, ListChecks, ArrowRight, CheckCircle2 } from 
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
 import { Card, CardHeader, CardTitle, CardDescription, CardFooter } from '../components/ui/card';
-import { missionGeneratorService } from '../services/missionGeneratorService';
-import type { Mission } from '../types';
+import { aiMissionService } from '../services/aiMissionService';
+import { mockMissions } from '../data/missions';
+import { useMissionContext } from '../context/MissionContext';
+import type { Mission, AIRecommendationResponse } from '../types';
 
 const placeholders = [
   'I got married and want to bring my family...',
@@ -27,9 +29,11 @@ const processingSteps = [
 ];
 
 export const MissionGenerator: React.FC = () => {
+  const { openAssistant } = useMissionContext();
   const [inputText, setInputText] = useState('');
   const [phase, setPhase] = useState<ProcessingPhase>('idle');
   const [results, setResults] = useState<Mission[]>([]);
+  const [aiAnalysis, setAiAnalysis] = useState<AIRecommendationResponse | null>(null);
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
 
   // Rotate placeholder text
@@ -44,11 +48,12 @@ export const MissionGenerator: React.FC = () => {
   const handleGenerate = useCallback(async () => {
     if (!inputText.trim() || phase !== 'idle') return;
 
+    setAiAnalysis(null);
     setResults([]);
     setPhase('step1');
 
     // Start the actual generation in the background
-    const generationPromise = missionGeneratorService.generateMissionsFromText(inputText);
+    const generationPromise = aiMissionService.getMissionRecommendations(inputText);
 
     // Animate through processing steps
     await new Promise(r => setTimeout(r, 900));
@@ -57,10 +62,16 @@ export const MissionGenerator: React.FC = () => {
     setPhase('step3');
 
     // Wait for results + minimum visual delay
-    const generated = await generationPromise;
+    const aiResponse = await generationPromise;
     await new Promise(r => setTimeout(r, 700));
 
-    setResults(generated);
+    // Map IDs to Mission objects
+    const mappedMissions = aiResponse.recommendedMissions
+      .map(id => mockMissions.find(m => m.id === id))
+      .filter((m): m is Mission => m !== undefined);
+
+    setAiAnalysis(aiResponse);
+    setResults(mappedMissions);
     setPhase('revealing');
     
     // Short delay then mark done
@@ -71,6 +82,7 @@ export const MissionGenerator: React.FC = () => {
   const handleReset = () => {
     setPhase('idle');
     setResults([]);
+    setAiAnalysis(null);
     setInputText('');
   };
 
@@ -199,7 +211,7 @@ export const MissionGenerator: React.FC = () => {
           )}
 
           {/* Results */}
-          {phase === 'done' && results.length > 0 && (
+          {phase === 'done' && aiAnalysis && (
             <motion.div
               key="results"
               initial={{ opacity: 0 }}
@@ -207,67 +219,152 @@ export const MissionGenerator: React.FC = () => {
               transition={{ duration: 0.5 }}
               className="pt-8 pb-12"
             >
-              <div className="text-center mb-12">
-                <motion.div
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  transition={{ type: 'spring', stiffness: 200, damping: 15 }}
-                  className="w-14 h-14 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-6"
-                >
-                  <CheckCircle2 className="w-7 h-7 text-primary" />
-                </motion.div>
-                <h2 className="text-3xl font-bold text-foreground mb-2">Your journey is ready</h2>
-                <p className="text-muted-foreground text-lg">
-                  We found {results.length} mission{results.length > 1 ? 's' : ''} for your situation.
-                </p>
-              </div>
+              {aiAnalysis.missionAvailability === 'Available' && (
+                <div className="text-center mb-12">
+                  <motion.div
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ type: 'spring', stiffness: 200, damping: 15 }}
+                    className="w-14 h-14 bg-primary/10 rounded-2xl flex items-center justify-center mx-auto mb-6"
+                  >
+                    <CheckCircle2 className="w-7 h-7 text-primary" />
+                  </motion.div>
+                  <h2 className="text-3xl font-bold text-foreground mb-2">Your journey is ready</h2>
+                  <p className="text-muted-foreground text-lg">
+                    We found {results.length} mission{results.length !== 1 ? 's' : ''} for your situation.
+                  </p>
+                </div>
+              )}
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl mx-auto mb-8">
-                {results.map((mission, index) => {
-                  const iconKey = mission.iconName.split('-').map(p => p.charAt(0).toUpperCase() + p.slice(1)).join('') as keyof typeof LucideIcons;
-                  const Icon = (LucideIcons[iconKey] || LucideIcons.FileText) as React.ElementType;
+              {/* AI Understanding / Personalization Card */}
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.1, duration: 0.5 }}
+                className="max-w-3xl mx-auto mb-8 p-6 rounded-2xl bg-surface border border-border shadow-sm"
+              >
+                <div className="flex items-start gap-4">
+                  <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                    <Sparkles className="w-5 h-5 text-primary" />
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="text-xl font-semibold text-foreground flex items-center gap-2 mb-4">
+                      AI Understanding
+                      <Badge variant="outline" className="text-xs bg-surface shadow-none text-primary border-primary/30">
+                        {Math.round(aiAnalysis.confidence * 96)}% Confidence
+                      </Badge>
+                    </h3>
+                    
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-2 gap-x-4 mb-4 text-sm">
+                      <div className="flex items-center gap-2 text-muted-foreground">
+                        <span className="font-medium text-foreground">Detected Goal:</span> {aiAnalysis.lifeEvent}
+                      </div>
+                      <div className="flex items-center gap-2 text-muted-foreground">
+                        <span className="font-medium text-foreground">Category:</span> {aiAnalysis.category}
+                      </div>
+                      <div className="flex items-center gap-2 text-muted-foreground sm:col-span-2">
+                        <span className="font-medium text-foreground">Mission Availability:</span> 
+                        {aiAnalysis.missionAvailability === 'Available' ? (
+                          <span className="text-emerald-600">Missions Available</span>
+                        ) : (
+                          <span className="text-amber-600">No dedicated mission is currently available.</span>
+                        )}
+                      </div>
+                    </div>
 
-                  return (
-                    <motion.div
-                      key={mission.id}
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: index * 0.12, duration: 0.5 }}
-                    >
-                      <Link to={`/missions/${mission.id}`}>
-                        <Card className="h-full border-border bg-surface card-hover-glow group overflow-hidden">
-                          <CardHeader className="pb-3">
-                            <div className="flex justify-between items-start mb-4">
-                              <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-all duration-300">
-                                <Icon className="w-6 h-6" />
-                              </div>
-                              <Badge variant={mission.difficulty === 'Easy' ? 'default' : mission.difficulty === 'Medium' ? 'secondary' : 'destructive'}
-                                className="rounded-full shadow-none font-normal">
-                                {mission.difficulty}
-                              </Badge>
-                            </div>
-                            <CardTitle className="text-xl group-hover:text-primary transition-colors">{mission.title}</CardTitle>
-                            <CardDescription className="text-sm mt-2 line-clamp-2">{mission.shortDescription}</CardDescription>
-                          </CardHeader>
-                          <CardFooter className="pt-3 border-t border-border/50 text-sm text-muted-foreground">
-                            <div className="flex items-center justify-between w-full">
-                              <div className="flex items-center gap-4">
-                                <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" />{mission.estimatedDurationDays}d</span>
-                                <span className="flex items-center gap-1"><FileText className="w-3.5 h-3.5" />{mission.documents.length} docs</span>
-                                <span className="flex items-center gap-1"><ListChecks className="w-3.5 h-3.5" />{mission.checklist.length} steps</span>
-                              </div>
-                              <ArrowRight className="w-4 h-4 text-primary opacity-0 group-hover:opacity-100 transition-opacity" />
-                            </div>
-                          </CardFooter>
-                        </Card>
-                      </Link>
-                    </motion.div>
-                  );
-                })}
-              </div>
+                    <div className="space-y-2 mt-4 pt-4 border-t border-border/50">
+                      <p className="text-sm font-medium text-foreground">Explanation:</p>
+                      <p className="text-muted-foreground text-sm leading-relaxed">
+                        {aiAnalysis.summary}
+                      </p>
+                    </div>
+                    
+                    {aiAnalysis.missionAvailability === 'Available' && aiAnalysis.personalization.notes.length > 0 && (
+                      <div className="space-y-2 mt-4 pt-4 border-t border-border/50">
+                        <p className="text-sm font-medium text-foreground">Personalized Notes:</p>
+                        <ul className="space-y-1">
+                          {aiAnalysis.personalization.notes.map((note, idx) => (
+                            <li key={idx} className="flex items-start gap-2 text-sm text-muted-foreground">
+                              <span className="text-primary mt-0.5">•</span>
+                              {note}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </motion.div>
+
+              {aiAnalysis.missionAvailability === 'Available' || results.length > 0 ? (
+                <>
+                  {aiAnalysis.missionAvailability === 'Unavailable' && results.length > 0 && (
+                    <div className="text-center mb-6">
+                      <p className="text-muted-foreground font-medium">However, here are some related missions you might find helpful:</p>
+                    </div>
+                  )}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl mx-auto mb-8">
+                    {results.map((mission, index) => {
+                      const iconKey = mission.iconName.split('-').map(p => p.charAt(0).toUpperCase() + p.slice(1)).join('') as keyof typeof LucideIcons;
+                      const Icon = (LucideIcons[iconKey] || LucideIcons.FileText) as React.ElementType;
+
+                      return (
+                        <motion.div
+                          key={mission.id}
+                          initial={{ opacity: 0, y: 20 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: index * 0.12, duration: 0.5 }}
+                        >
+                          <Link to={`/missions/${mission.id}`}>
+                            <Card className="h-full border-border bg-surface card-hover-glow group overflow-hidden">
+                              <CardHeader className="pb-3">
+                                <div className="flex justify-between items-start mb-4">
+                                  <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-all duration-300">
+                                    <Icon className="w-6 h-6" />
+                                  </div>
+                                  <Badge variant={mission.difficulty === 'Easy' ? 'default' : mission.difficulty === 'Medium' ? 'secondary' : 'destructive'}
+                                    className="rounded-full shadow-none font-normal">
+                                    {mission.difficulty}
+                                  </Badge>
+                                </div>
+                                <CardTitle className="text-xl group-hover:text-primary transition-colors">{mission.title}</CardTitle>
+                                <CardDescription className="text-sm mt-2 line-clamp-2">{mission.shortDescription}</CardDescription>
+                              </CardHeader>
+                              <CardFooter className="pt-3 border-t border-border/50 text-sm text-muted-foreground">
+                                <div className="flex items-center justify-between w-full">
+                                  <div className="flex items-center gap-4">
+                                    <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" />{mission.estimatedDurationDays}d</span>
+                                    <span className="flex items-center gap-1"><FileText className="w-3.5 h-3.5" />{mission.documents.length} docs</span>
+                                    <span className="flex items-center gap-1"><ListChecks className="w-3.5 h-3.5" />{mission.checklist.length} steps</span>
+                                  </div>
+                                  <ArrowRight className="w-4 h-4 text-primary opacity-0 group-hover:opacity-100 transition-opacity" />
+                                </div>
+                              </CardFooter>
+                            </Card>
+                          </Link>
+                        </motion.div>
+                      );
+                    })}
+                  </div>
+                </>
+              ) : (
+                <div className="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-3xl mx-auto mb-8">
+                  <Link to="/missions">
+                    <Button variant="outline" className="rounded-full px-6 h-12">
+                      Browse Mission Library
+                    </Button>
+                  </Link>
+                  <Button variant="default" className="rounded-full px-6 h-12 gap-2" onClick={() => {
+                    openAssistant();
+                  }}>
+                    <LucideIcons.Bot className="w-4 h-4" />
+                    Ask Mission Guide
+                  </Button>
+                </div>
+              )}
 
               <div className="text-center">
-                <Button variant="outline" onClick={handleReset} className="rounded-full px-6 gap-2">
+                <Button variant="ghost" onClick={handleReset} className="rounded-full px-6 gap-2 text-muted-foreground">
                   Start a new journey
                 </Button>
               </div>

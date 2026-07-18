@@ -3,7 +3,7 @@ import type { Mission } from '../types';
 export const mockMissions: Mission[] = [
   {
     id: 'start-new-job',
-    title: 'Start New Job',
+    title: 'Start or Switch to New Job',
     shortDescription: 'Everything you need to legally and smoothly transition into your new role.',
     detailedDescription: 'Navigate the complete process of starting a new job in Saudi Arabia, including contract authentication, medical insurance, and transferring sponsorship (if applicable).',
     iconName: 'briefcase',
@@ -111,28 +111,32 @@ export const mockMissions: Mission[] = [
     ]
   },
   {
-    id: 'rent-apartment',
-    title: 'Rent Apartment',
-    shortDescription: 'Navigate the Ejar platform and secure your new home.',
-    detailedDescription: 'Learn how to find an apartment and legally bind your rental contract through the official Ejar network.',
-    iconName: 'home',
-    category: 'Housing',
-    difficulty: 'Easy',
-    estimatedDurationDays: 7,
+    id: 'buy-investment-property',
+    title: 'Purchase Investment Property',
+    shortDescription: 'Complete guide to buying residential or commercial real estate for citizens and expats.',
+    detailedDescription: 'Navigate the property purchasing process in Saudi Arabia, including checking permitted geographical zones for foreign ownership, transferring the title deed, and settling the Real Estate Transaction Tax (RETT) and REGA fees.',
+    iconName: 'building',
+    category: 'Real Estate',
+    difficulty: 'Hard',
+    estimatedDurationDays: 25,
     fees: [
-      { name: 'Ejar Contract Fee', amount: 250, currency: 'SAR' },
+      { name: 'Real Estate Transaction Tax (RETT)', amount: 5, currency: 'Percentage' },
+      { name: 'REGA Foreign Ownership Fee (Expats in designated zones)', amount: 2, currency: 'Percentage' },
       { name: 'Real Estate Office Commission', amount: 2.5, currency: 'Percentage' }
     ],
     documents: [
-      { id: 'doc-12', name: 'Valid Iqama', description: 'Required to register on Ejar.', type: 'Identity' }
+      { id: 'doc-27', name: 'National ID / Valid Iqama', description: 'Active identification linked to your Absher account.', type: 'Identity' },
+      { id: 'doc-28', name: 'Saudi Bank Account', description: 'A domestic bank account in the buyer\'s name (mandatory under new foreign ownership rules).', type: 'Financial' },
+      { id: 'doc-29', name: 'Saudi Properties Approval', description: 'Official approval for expats confirming the property is in a permitted geographical zone.', type: 'Legal' },
+      { id: 'doc-30', name: 'Electronic Title Deed', description: 'The digital title deed of the target property for verification.', type: 'Legal' }
     ],
     dependencies: [],
     checklist: [
-      { id: 'chk-18', title: 'Find an Apartment', description: 'Use apps like Aqar or visit local real estate offices.', estimatedTimeMinutes: 300 },
-      { id: 'chk-19', title: 'Agree on Terms', description: 'Agree on rent, payment frequency (e.g., bi-annual), and start date.', estimatedTimeMinutes: 30 },
-      { id: 'chk-20', title: 'Register on Ejar', description: 'Ensure you have an active Absher account to accept the Ejar contract.', estimatedTimeMinutes: 10 },
-      { id: 'chk-21', title: 'Accept Contract', description: 'Review and accept the digital contract sent to you via SMS/Ejar.', estimatedTimeMinutes: 15 },
-      { id: 'chk-22', title: 'Pay Rent & Commission', description: 'Transfer the first payment and office commission.', estimatedTimeMinutes: 10 }
+      { id: 'chk-43', title: 'Verify Zone Eligibility', description: 'Expats must use the Saudi Properties portal to ensure the chosen property falls within an approved geographical zone.', estimatedTimeMinutes: 60 },
+      { id: 'chk-44', title: 'Set Up Local Bank Account', description: 'Ensure you have an active Saudi bank account registered in your name to process the financial transfer.', estimatedTimeMinutes: 120 },
+      { id: 'chk-45', title: 'Finalize Price and Agreement', description: 'Negotiate the purchase price and sign the preliminary sales agreement with the seller or broker.', estimatedTimeMinutes: 240 },
+      { id: 'chk-46', title: 'Pay RETT & REGA Fees', description: 'Pay the mandatory 5% Real Estate Transaction Tax via ZATCA, plus the 2% REGA fee if you are an expat buying in restricted cities.', estimatedTimeMinutes: 45 },
+      { id: 'chk-47', title: 'Transfer Title Deed', description: 'Complete the official ownership transfer through the Real Estate Registry or Ministry of Justice (Najiz) portal.', estimatedTimeMinutes: 60 }
     ]
   },
   {
@@ -260,7 +264,7 @@ export const missionCategories = [
   'Residency',
   'Family',
   'Transportation',
-  'Housing',
+  'Real Estate',
   'Business',
   'Education',
   'Travel',

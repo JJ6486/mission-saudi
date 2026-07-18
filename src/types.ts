@@ -40,3 +40,18 @@ export interface Mission {
   dependencies: Dependency[];
   checklist: ChecklistStep[];
 }
+
+export interface AIRecommendationResponse {
+  summary: string;
+  primaryMission: string | null;
+  recommendedMissions: string[];
+  lifeEvent: string;
+  category: string;
+  confidence: number;
+  missionAvailability: 'Available' | 'Unavailable';
+  reasoning: string[];
+  personalization: {
+    priority: string;
+    notes: string[];
+  };
+}

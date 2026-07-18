@@ -28,8 +28,8 @@ export const missionGeneratorService = {
       if (mission) recommendedMissions.push(mission);
     }
     
-    if (text.includes("apartment") || text.includes("rent") || text.includes("house") || text.includes("move")) {
-      const mission = mockMissions.find(m => m.id === 'rent-apartment');
+    if (text.includes("estate") || text.includes("property") || text.includes("buy") || text.includes("invest") || text.includes("investment")) {
+      const mission = mockMissions.find(m => m.id === 'buy-investment-property');
       if (mission) recommendedMissions.push(mission);
     }
     

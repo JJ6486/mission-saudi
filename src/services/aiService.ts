@@ -1,3 +1,5 @@
+import { GoogleGenAI } from '@google/genai';
+
 export interface ChatMessage {
   id: string;
   role: 'user' | 'assistant';
@@ -5,36 +7,54 @@ export interface ChatMessage {
   timestamp: Date;
 }
 
+const ai = new GoogleGenAI({ apiKey: import.meta.env.VITE_GEMINI_API_KEY });
+
+const SYSTEM_INSTRUCTION = `You are Mission Guide, the official AI assistant for Mission Saudi — a digital companion that helps people navigate important life journeys in Saudi Arabia.
+
+Your personality:
+- Friendly, concise, and confident
+- You speak like a knowledgeable advisor, not a government portal
+- You get to the point quickly, using short paragraphs
+
+Your knowledge scope:
+- Employment in Saudi Arabia: Qiwa, work permits, sponsorship transfer, Iqama
+- Residency: Iqama renewal, Absher, Muqeem, Jawazat
+- Family: Family visas, dependent visas, Absher, Ejar
+- Housing: Ejar rental contracts, lease agreements
+- Business: MISA investment license, commercial registration, Chamber of Commerce, Balady
+- Education: Noor system, school enrollment, MOE
+- Transportation: Driving licenses, vehicle registration, Fahas, Absher
+- Travel: Exit/re-entry visas, Absher
+- Emergency: Lost passport procedures, police reports, embassy contacts in Saudi
+
+Rules:
+1. Only answer questions related to life in Saudi Arabia.
+2. If asked about something outside your scope, politely redirect to the Mission Saudi platform.
+3. Never fabricate government fees, timelines, or legal requirements you are not sure about — say "I recommend verifying this on the official platform" instead.
+4. Keep answers short (2-4 sentences) unless the user asks for step-by-step details.
+5. When relevant, mention which Mission in Mission Saudi can help (e.g., "You can track this in the 'Renew Iqama' mission").`;
+
 export const aiService = {
-  /**
-   * Mock implementation of an AI chat response.
-   * Later, this can be replaced with a real Gemini API call.
-   */
   async getChatResponse(messages: ChatMessage[]): Promise<string> {
-    // Simulate network delay
-    await new Promise(resolve => setTimeout(resolve, 1000));
+    try {
+      const contents = messages.map(msg => ({
+        role: msg.role === 'user' ? 'user' as const : 'model' as const,
+        parts: [{ text: msg.content }]
+      }));
 
-    const lastMessage = messages[messages.length - 1];
-    if (!lastMessage) return "How can I help you today?";
+      const response = await ai.models.generateContent({
+        model: 'gemini-3.1-flash-lite',
+        contents,
+        config: {
+          systemInstruction: SYSTEM_INSTRUCTION,
+          maxOutputTokens: 400,
+        }
+      });
 
-    const text = lastMessage.content.toLowerCase();
-
-    if (text.includes("iqama")) {
-      return "Iqama renewal is an important process. Your employer usually handles the fees, but you need to ensure your medical insurance is active. I can guide you through the 'Renew Iqama' mission if you'd like.";
+      return response.text ?? "I'm not sure I understood that. Could you rephrase your question?";
+    } catch (error) {
+      console.error('AI Service Error:', error);
+      return "I'm having trouble connecting right now. Please try again in a moment.";
     }
-    
-    if (text.includes("job") || text.includes("work")) {
-      return "Starting a new job in Saudi Arabia is exciting! The main steps involve signing your digital contract on Qiwa and completing a medical examination. Would you like me to start the 'New Job' mission for you?";
-    }
-
-    if (text.includes("family") || text.includes("wife") || text.includes("husband") || text.includes("children")) {
-      return "Bringing your family requires applying for a family visa through Absher, which costs 2,000 SAR per dependent. You will also need attested marriage and degree certificates.";
-    }
-
-    if (text.includes("apartment") || text.includes("rent") || text.includes("house")) {
-      return "Renting in Saudi Arabia is done through the Ejar platform. Ensure you have your Absher account ready to accept digital contracts. Do you want to see the complete checklist?";
-    }
-
-    return "I'm your Mission Saudi assistant. I can help you understand requirements, fees, and timelines for various government and life processes. What would you like to know more about?";
   }
 };
