@@ -1,5 +1,6 @@
 import { GoogleGenAI, Type } from '@google/genai';
 import type { AIRecommendationResponse } from '../types';
+import i18next from 'i18next';
 
 const ai = new GoogleGenAI({ apiKey: import.meta.env.VITE_GEMINI_API_KEY });
 
@@ -37,6 +38,7 @@ Rules:
 3. Only recommend missions that exactly match the provided Available Mission IDs.
 4. IMPORTANT: If the user's intent is understood but no corresponding mission exists in the Available Mission IDs, set missionAvailability to 'Unavailable' and primaryMission to null. Do NOT force an unrelated mission.
 5. Return JSON ONLY. Never return markdown, text, or explanations outside the JSON.
+6. ALL generated text (summary, lifeEvent, category, reasoning, notes) MUST be in the requested language ({LANGUAGE}).
 
 Analyze the user input and provide the following:
 - summary: A brief explanation of your understanding of their request (e.g., "We understood your request, but Mission Saudi currently focuses on...").
@@ -55,9 +57,12 @@ User Input: "{INPUT}"
 export const aiMissionService = {
   async getMissionRecommendations(input: string): Promise<AIRecommendationResponse> {
     try {
+      const currentLanguage = i18next.language === 'ar' ? 'Arabic' : 'English';
+      const prompt = PROMPT_TEMPLATE.replace('{INPUT}', input).replace('{LANGUAGE}', currentLanguage);
+      
       const response = await ai.models.generateContent({
         model: 'gemini-3.1-flash-lite',
-        contents: PROMPT_TEMPLATE.replace('{INPUT}', input),
+        contents: prompt,
         config: {
           responseMimeType: 'application/json',
           responseSchema: {

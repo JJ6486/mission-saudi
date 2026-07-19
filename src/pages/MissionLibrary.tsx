@@ -8,6 +8,7 @@ import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from '../components/ui/card';
 import { mockMissions, missionCategories } from '../data/missions';
+import { useTranslation } from 'react-i18next';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -29,19 +30,25 @@ const cardVariants: any = {
 };
 
 export const MissionLibrary: React.FC = () => {
+  const { t, i18n } = useTranslation();
+  const isRtl = i18n.language === 'ar';
   const [searchTerm, setSearchTerm] = useState('');
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
 
   const filteredMissions = useMemo(() => {
     return mockMissions.filter(m => {
+      const title = t(`missions.${m.id}.title`, { defaultValue: m.title }).toLowerCase();
+      const desc = t(`missions.${m.id}.shortDescription`, { defaultValue: m.shortDescription }).toLowerCase();
+      const cat = t(`categories.${m.category}`, { defaultValue: m.category }).toLowerCase();
+      
       const matchesSearch = !searchTerm ||
-        m.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        m.shortDescription.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        m.category.toLowerCase().includes(searchTerm.toLowerCase());
+        title.includes(searchTerm.toLowerCase()) ||
+        desc.includes(searchTerm.toLowerCase()) ||
+        cat.includes(searchTerm.toLowerCase());
       const matchesCategory = !activeCategory || m.category === activeCategory;
       return matchesSearch && matchesCategory;
     });
-  }, [searchTerm, activeCategory]);
+  }, [searchTerm, activeCategory, t]);
 
   const hasFilters = searchTerm || activeCategory;
 
@@ -67,9 +74,9 @@ export const MissionLibrary: React.FC = () => {
           transition={{ duration: 0.5 }}
           className="mb-10"
         >
-          <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-foreground mb-3">Mission Library</h1>
+          <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-foreground mb-3">{t('library.title')}</h1>
           <p className="text-lg text-muted-foreground max-w-xl">
-            Browse every mission available. Find the journey that matches your next step in Saudi Arabia.
+            {t('library.subtitle')}
           </p>
         </motion.div>
 
@@ -82,12 +89,12 @@ export const MissionLibrary: React.FC = () => {
         >
           <div className="flex items-center gap-3">
             <div className="relative flex-1 max-w-md">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+              <Search className="absolute start-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
               <Input
-                placeholder="Search missions..."
+                placeholder={t('assistant.placeholder')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 h-11 bg-surface border-border rounded-xl shadow-sm"
+                className="ps-10 h-11 bg-surface border-border rounded-xl shadow-sm"
               />
             </div>
             {hasFilters && (
@@ -109,7 +116,7 @@ export const MissionLibrary: React.FC = () => {
                     : 'bg-surface text-muted-foreground border-border hover:border-primary/40 hover:text-foreground'
                 }`}
               >
-                {cat}
+                {t(`categories.${cat}`, { defaultValue: cat })}
               </button>
             ))}
           </div>
@@ -118,8 +125,8 @@ export const MissionLibrary: React.FC = () => {
         {/* Results count */}
         <div className="mb-6">
           <span className="text-sm text-muted-foreground">
-            {filteredMissions.length} mission{filteredMissions.length !== 1 ? 's' : ''}
-            {activeCategory ? ` in ${activeCategory}` : ''}
+            {filteredMissions.length} {i18n.language === 'ar' ? 'مهام' : (filteredMissions.length !== 1 ? 'missions' : 'mission')}
+            {activeCategory ? ` ${i18n.language === 'ar' ? 'في' : 'in'} ${t(`categories.${activeCategory}`, { defaultValue: activeCategory })}` : ''}
           </span>
         </div>
 
@@ -145,17 +152,17 @@ export const MissionLibrary: React.FC = () => {
                           <Icon className="w-6 h-6" />
                         </div>
                         <div className="flex items-center gap-2">
-                          <Badge variant="outline" className="rounded-full text-xs font-normal">{mission.category}</Badge>
+                          <Badge variant="outline" className="rounded-full text-xs font-normal">{t(`categories.${mission.category}`, { defaultValue: mission.category })}</Badge>
                           <Badge
                             variant={mission.difficulty === 'Easy' ? 'default' : mission.difficulty === 'Medium' ? 'secondary' : 'destructive'}
                             className="rounded-full shadow-none font-normal"
                           >
-                            {mission.difficulty}
+                            {t(`library.difficulty.${mission.difficulty.toLowerCase()}`, { defaultValue: mission.difficulty })}
                           </Badge>
                         </div>
                       </div>
-                      <CardTitle className="text-xl group-hover:text-primary transition-colors">{mission.title}</CardTitle>
-                      <CardDescription className="text-sm mt-2 line-clamp-2">{mission.shortDescription}</CardDescription>
+                      <CardTitle className="text-xl group-hover:text-primary transition-colors">{t(`missions.${mission.id}.title`, { defaultValue: mission.title })}</CardTitle>
+                      <CardDescription className="text-sm mt-2 line-clamp-2">{t(`missions.${mission.id}.shortDescription`, { defaultValue: mission.shortDescription })}</CardDescription>
                     </CardHeader>
                     <CardFooter className="pt-3 border-t border-border/50 text-sm text-muted-foreground">
                       <div className="flex items-center justify-between w-full">
@@ -164,7 +171,7 @@ export const MissionLibrary: React.FC = () => {
                           <span className="flex items-center gap-1"><FileText className="w-3.5 h-3.5" />{mission.documents.length} docs</span>
                           <span className="flex items-center gap-1"><ListChecks className="w-3.5 h-3.5" />{mission.checklist.length} steps</span>
                         </div>
-                        <ArrowRight className="w-4 h-4 text-primary opacity-0 group-hover:opacity-100 transition-opacity" />
+                        <ArrowRight className={`w-4 h-4 text-primary opacity-0 group-hover:opacity-100 transition-opacity ${isRtl ? 'rotate-180' : ''}`} />
                       </div>
                     </CardFooter>
                   </Card>

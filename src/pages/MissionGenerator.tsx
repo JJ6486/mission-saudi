@@ -10,6 +10,7 @@ import { aiMissionService } from '../services/aiMissionService';
 import { mockMissions } from '../data/missions';
 import { useMissionContext } from '../context/MissionContext';
 import type { Mission, AIRecommendationResponse } from '../types';
+import { useTranslation } from 'react-i18next';
 
 const placeholders = [
   'I got married and want to bring my family...',
@@ -30,11 +31,20 @@ const processingSteps = [
 
 export const MissionGenerator: React.FC = () => {
   const { openAssistant } = useMissionContext();
+  const { t, i18n } = useTranslation();
+  const isRtl = i18n.language === 'ar';
+  
   const [inputText, setInputText] = useState('');
   const [phase, setPhase] = useState<ProcessingPhase>('idle');
   const [results, setResults] = useState<Mission[]>([]);
   const [aiAnalysis, setAiAnalysis] = useState<AIRecommendationResponse | null>(null);
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
+
+  const processingSteps = [
+    { key: 'step1', label: t('generator.analyzing') },
+    { key: 'step2', label: t('generator.mapping') },
+    { key: 'step3', label: t('generator.finalizing') },
+  ];
 
   // Rotate placeholder text
   useEffect(() => {
@@ -119,10 +129,10 @@ export const MissionGenerator: React.FC = () => {
               </motion.div>
 
               <h1 className="text-4xl md:text-6xl font-bold tracking-tight text-foreground mb-4">
-                What changed today?
+                {t('generator.title')}
               </h1>
               <p className="text-lg md:text-xl text-muted-foreground mb-12 max-w-xl">
-                Describe your situation and we'll build your personalized journey.
+                {t('generator.subtitle')}
               </p>
 
               <div className="w-full max-w-2xl space-y-4">
@@ -130,7 +140,7 @@ export const MissionGenerator: React.FC = () => {
                   <textarea
                     value={inputText}
                     onChange={(e) => setInputText(e.target.value)}
-                    placeholder={placeholders[placeholderIndex]}
+                    placeholder={t('generator.placeholder')}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' && !e.shiftKey) {
                         e.preventDefault();
@@ -148,7 +158,7 @@ export const MissionGenerator: React.FC = () => {
                   className="w-full sm:w-auto h-14 px-10 rounded-2xl text-lg shadow-lg hover:shadow-xl transition-all gap-2"
                 >
                   <Sparkles className="w-5 h-5" />
-                  Build My Journey
+                  {t('generator.btnGenerate')}
                 </Button>
               </div>
             </motion.div>
@@ -229,9 +239,9 @@ export const MissionGenerator: React.FC = () => {
                   >
                     <CheckCircle2 className="w-7 h-7 text-primary" />
                   </motion.div>
-                  <h2 className="text-3xl font-bold text-foreground mb-2">Your journey is ready</h2>
+                  <h2 className="text-3xl font-bold text-foreground mb-2">{t('generator.readyTitle')}</h2>
                   <p className="text-muted-foreground text-lg">
-                    We found {results.length} mission{results.length !== 1 ? 's' : ''} for your situation.
+                    {t('generator.readySubtitle', { count: results.length, defaultValue: `We found ${results.length} missions for your situation.` })}
                   </p>
                 </div>
               )}
@@ -249,9 +259,9 @@ export const MissionGenerator: React.FC = () => {
                     <Sparkles className="w-4 h-4 text-primary" />
                   </div>
                   <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
-                    AI Understanding
+                    {t('generator.aiCard.title')}
                     <Badge variant="outline" className="text-xs bg-surface shadow-none text-primary border-primary/30">
-                      {Math.round(aiAnalysis.confidence * 96)}% Confidence
+                      {t('generator.aiCard.confidence', { value: Math.round(aiAnalysis.confidence * 96) })}
                     </Badge>
                   </h3>
                 </div>
@@ -259,17 +269,17 @@ export const MissionGenerator: React.FC = () => {
                 {/* Meta fields in a single row */}
                 <div className="flex flex-wrap items-center gap-x-6 gap-y-1.5 text-sm mb-4 pb-4 border-b border-border/50">
                   <div className="flex items-center gap-1.5 text-muted-foreground">
-                    <span className="font-medium text-foreground">Detected Goal:</span> {aiAnalysis.lifeEvent}
+                    <span className="font-medium text-foreground">{t('generator.aiCard.detectedGoal')}</span> {aiAnalysis.lifeEvent}
                   </div>
                   <div className="flex items-center gap-1.5 text-muted-foreground">
-                    <span className="font-medium text-foreground">Category:</span> {aiAnalysis.category}
+                    <span className="font-medium text-foreground">{t('generator.aiCard.category')}</span> {t(`categories.${aiAnalysis.category}`, { defaultValue: aiAnalysis.category })}
                   </div>
                   <div className="flex items-center gap-1.5 text-muted-foreground">
-                    <span className="font-medium text-foreground">Mission Availability:</span>
+                    <span className="font-medium text-foreground">{t('generator.aiCard.availability')}</span>
                     {aiAnalysis.missionAvailability === 'Available' ? (
-                      <span className="text-emerald-600">Missions Available</span>
+                      <span className="text-emerald-600">{t('generator.aiCard.available')}</span>
                     ) : (
-                      <span className="text-amber-600">No dedicated mission currently available.</span>
+                      <span className="text-amber-600">{t('generator.aiCard.unavailable')}</span>
                     )}
                   </div>
                 </div>
@@ -277,13 +287,13 @@ export const MissionGenerator: React.FC = () => {
                 {/* Two-column body: Explanation | Personalized Notes */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2">Explanation</p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2">{t('generator.aiCard.explanation')}</p>
                     <p className="text-sm text-muted-foreground leading-relaxed">{aiAnalysis.summary}</p>
                   </div>
 
                   {aiAnalysis.missionAvailability === 'Available' && aiAnalysis.personalization.notes.length > 0 && (
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2">Personalized Notes</p>
+                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-2">{t('generator.aiCard.notes')}</p>
                       <ul className="space-y-1.5">
                         {aiAnalysis.personalization.notes.map((note, idx) => (
                           <li key={idx} className="flex items-start gap-2 text-sm text-muted-foreground">
@@ -297,7 +307,7 @@ export const MissionGenerator: React.FC = () => {
 
                   {aiAnalysis.missionAvailability === 'Unavailable' && (
                     <div className="flex items-center justify-center">
-                      <p className="text-sm text-muted-foreground italic">More missions are coming soon. In the meantime, you can always ask our <span className="font-semibold">Mission Guide</span> for help.</p>
+                      <p className="text-sm text-muted-foreground italic">{t('generator.aiCard.comingSoon')} <span className="font-semibold">{t('generator.aiCard.missionGuide')}</span> {t('generator.aiCard.forHelp')}</p>
                     </div>
                   )}
                 </div>
@@ -307,7 +317,7 @@ export const MissionGenerator: React.FC = () => {
                 <>
                   {aiAnalysis.missionAvailability === 'Unavailable' && results.length > 0 && (
                     <div className="text-center mb-6">
-                      <p className="text-muted-foreground font-medium">However, here are some related missions you might find helpful:</p>
+                      <p className="text-muted-foreground font-medium">{t('generator.relatedTitle')}</p>
                     </div>
                   )}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl mx-auto mb-8">
@@ -331,11 +341,11 @@ export const MissionGenerator: React.FC = () => {
                                   </div>
                                   <Badge variant={mission.difficulty === 'Easy' ? 'default' : mission.difficulty === 'Medium' ? 'secondary' : 'destructive'}
                                     className="rounded-full shadow-none font-normal">
-                                    {mission.difficulty}
+                                    {t(`library.difficulty.${mission.difficulty.toLowerCase()}`, { defaultValue: mission.difficulty })}
                                   </Badge>
                                 </div>
-                                <CardTitle className="text-xl group-hover:text-primary transition-colors">{mission.title}</CardTitle>
-                                <CardDescription className="text-sm mt-2 line-clamp-2">{mission.shortDescription}</CardDescription>
+                                <CardTitle className="text-xl group-hover:text-primary transition-colors">{t(`missions.${mission.id}.title`, { defaultValue: mission.title })}</CardTitle>
+                                <CardDescription className="text-sm mt-2 line-clamp-2">{t(`missions.${mission.id}.shortDescription`, { defaultValue: mission.shortDescription })}</CardDescription>
                               </CardHeader>
                               <CardFooter className="pt-3 border-t border-border/50 text-sm text-muted-foreground">
                                 <div className="flex items-center justify-between w-full">
@@ -344,7 +354,7 @@ export const MissionGenerator: React.FC = () => {
                                     <span className="flex items-center gap-1"><FileText className="w-3.5 h-3.5" />{mission.documents.length} docs</span>
                                     <span className="flex items-center gap-1"><ListChecks className="w-3.5 h-3.5" />{mission.checklist.length} steps</span>
                                   </div>
-                                  <ArrowRight className="w-4 h-4 text-primary opacity-0 group-hover:opacity-100 transition-opacity" />
+                                  <ArrowRight className={`w-4 h-4 text-primary opacity-0 group-hover:opacity-100 transition-opacity ${isRtl ? 'rotate-180' : ''}`} />
                                 </div>
                               </CardFooter>
                             </Card>
@@ -358,21 +368,21 @@ export const MissionGenerator: React.FC = () => {
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-3xl mx-auto mb-8">
                   <Link to="/missions">
                     <Button variant="outline" className="rounded-full px-6 h-12">
-                      Browse Mission Library
+                      {t('generator.btnBrowse')}
                     </Button>
                   </Link>
                   <Button variant="default" className="rounded-full px-6 h-12 gap-2" onClick={() => {
                     openAssistant();
                   }}>
                     <LucideIcons.Bot className="w-4 h-4" />
-                    Ask Mission Guide
+                    {t('generator.btnAsk')}
                   </Button>
                 </div>
               )}
 
               <div className="text-center">
                 <Button variant="ghost" onClick={handleReset} className="rounded-full px-6 gap-2 text-muted-foreground">
-                  Start another journey
+                  {t('generator.btnRestart')}
                 </Button>
               </div>
             </motion.div>
@@ -388,7 +398,7 @@ export const MissionGenerator: React.FC = () => {
             className="text-center mt-8 py-8 border-t border-border/50"
           >
             <p className="text-muted-foreground/60 text-sm italic">
-              Every journey begins with a mission.
+              {t('landing.quote')}
             </p>
           </motion.div>
         )}

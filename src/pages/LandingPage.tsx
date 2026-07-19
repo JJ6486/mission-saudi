@@ -4,14 +4,15 @@ import { Link } from 'react-router-dom';
 import { Button } from '../components/ui/button';
 import { Sparkles, ArrowRight } from 'lucide-react';
 import missionSaudiLogo from '../assets/logo_2.png';
-
-const subtitles = [
-  'Navigate life in Saudi with confidence.',
-  'Stop worrying about processes — we guide you.',
-  'Every journey begins with a mission.',
-];
+import { useTranslation } from 'react-i18next';
 
 const SubtitleCycler: React.FC = () => {
+  const { t } = useTranslation();
+  const subtitles = [
+    t('landing.subtitle'),
+    t('landing.subtitle2'),
+    t('landing.subtitle3'),
+  ];
   const [index, setIndex] = useState(0);
   const [visible, setVisible] = useState(true);
 
@@ -24,7 +25,7 @@ const SubtitleCycler: React.FC = () => {
       }, 500);
     }, 3000);
     return () => clearInterval(interval);
-  }, []);
+  }, [subtitles.length]);
 
   return (
     <div className="h-8 md:h-10 flex items-center justify-center mb-4">
@@ -42,6 +43,9 @@ const SubtitleCycler: React.FC = () => {
 };
 
 export const LandingPage: React.FC = () => {
+  const { t, i18n } = useTranslation();
+  const isRtl = i18n.language === 'ar';
+
   return (
     <div className="relative flex flex-col items-center justify-center min-h-[calc(100vh-4rem)] px-4 text-center overflow-hidden">
       
@@ -69,10 +73,19 @@ export const LandingPage: React.FC = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2, duration: 0.6 }}
-          className="text-5xl md:text-7xl font-bold tracking-tight text-foreground mb-6"
+          className="text-5xl md:text-7xl font-bold tracking-tight text-foreground mb-6 flex flex-row items-center gap-4"
         >
-          <span style={{ color: '#0A5C4F' }}>MISSION</span>{'  '}
-          <span style={{ color: '#C9A84C' }}>SAUDI</span>
+          {isRtl ? (
+            <>
+              <span style={{ color: '#C9A84C' }}>السعودية</span>
+              <span style={{ color: '#0A5C4F' }}>مهمة</span>
+            </>
+          ) : (
+            <>
+              <span style={{ color: '#0A5C4F' }}>MISSION</span>
+              <span style={{ color: '#C9A84C' }}>SAUDI</span>
+            </>
+          )}
         </motion.h1>
         
         <SubtitleCycler />
@@ -83,7 +96,7 @@ export const LandingPage: React.FC = () => {
           transition={{ delay: 0.5, duration: 0.6 }}
           className="text-sm text-muted-foreground/60 italic mb-12 max-w-lg"
         >
-          People don't think in ministry departments. They think in missions.
+          {t('landing.quote')}
         </motion.p>
 
         <motion.div
@@ -95,14 +108,14 @@ export const LandingPage: React.FC = () => {
           <Link to="/generate" className="w-full sm:w-auto">
             <Button size="lg" className="w-full sm:w-auto text-lg h-14 px-8 rounded-full shadow-lg hover:shadow-xl transition-all gap-2">
               <Sparkles className="h-5 w-5" />
-              Generate My Mission
+              {t('landing.btnGenerate')}
             </Button>
           </Link>
           
           <Link to="/missions" className="w-full sm:w-auto">
             <Button size="lg" variant="outline" className="w-full sm:w-auto text-lg h-14 px-8 rounded-full border-2 border-border hover:bg-muted/50 transition-all gap-2">
-              Browse Missions
-              <ArrowRight className="h-5 w-5" />
+              {t('landing.btnBrowse')}
+              <ArrowRight className="h-5 w-5 rtl:rotate-180" />
             </Button>
           </Link>
         </motion.div>

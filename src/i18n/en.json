@@ -1,0 +1,584 @@
+{
+  "landing": {
+    "subtitle": "Navigate life in Saudi with confidence.",
+    "subtitle2": "Stop worrying about processes — we guide you.",
+    "subtitle3": "Every journey begins with a mission.",
+    "quote": "People don't think in ministry departments. They think in missions.",
+    "btnGenerate": "Generate My Mission",
+    "btnBrowse": "Browse Missions"
+  },
+  "nav": {
+    "aiGenerator": "AI Generator",
+    "library": "Library",
+    "missionGuide": "Mission Guide"
+  },
+  "library": {
+    "title": "Mission Library",
+    "subtitle": "Browse all available journeys and procedures in Saudi Arabia.",
+    "allCategories": "All Categories",
+    "difficulty": {
+      "easy": "Easy",
+      "medium": "Medium",
+      "hard": "Hard"
+    },
+    "viewMission": "View Mission"
+  },
+  "generator": {
+    "title": "Generate your mission",
+    "subtitle": "Tell us what you want to achieve, and our AI will build a personalized step-by-step journey for you.",
+    "placeholder": "e.g., I want to start a business in Riyadh...",
+    "btnGenerate": "Generate Mission",
+    "analyzing": "Analyzing request...",
+    "mapping": "Mapping to Saudi procedures...",
+    "finalizing": "Finalizing your journey...",
+    "readyTitle": "Your journey is ready",
+    "readySubtitle": "We found {{count}} mission for your situation.",
+    "readySubtitle_plural": "We found {{count}} missions for your situation.",
+    "aiCard": {
+      "title": "AI Understanding",
+      "confidence": "{{value}}% Confidence",
+      "detectedGoal": "Detected Goal:",
+      "category": "Category:",
+      "availability": "Mission Availability:",
+      "available": "Missions Available",
+      "unavailable": "No dedicated mission currently available.",
+      "explanation": "Explanation",
+      "notes": "Personalized Notes",
+      "comingSoon": "More missions are coming soon. In the meantime, you can always ask our",
+      "missionGuide": "Mission Guide",
+      "forHelp": "for help."
+    },
+    "relatedTitle": "However, here are some related missions you might find helpful:",
+    "btnBrowse": "Browse Mission Library",
+    "btnAsk": "Ask Mission Guide",
+    "btnRestart": "Start another journey"
+  },
+  "dashboard": {
+    "notFound": "Mission not found",
+    "back": "Back to Missions",
+    "missionReadiness": "Mission Progress",
+    "allSet": "You're all set!",
+    "incomplete": "Follow the steps to complete your mission 100%",
+    "scoreBreakdown": "Progress",
+    "score": {
+      "actions": "Actions",
+      "documents": "Documents",
+      "dependencies": "Dependencies"
+    },
+    "tabs": {
+      "actions": "Actions",
+      "documents": "Documents",
+      "dependencies": "Dependencies",
+      "fees": "Fees"
+    },
+    "actions": {
+      "noItems": "No actions required."
+    },
+    "documents": {
+      "noItems": "No documents required."
+    },
+    "dependencies": {
+      "noItems": "No prerequisite missions. You can start right away.",
+      "markIncomplete": "Mark Incomplete",
+      "markResolved": "Mark Resolved"
+    },
+    "fees": {
+      "noItems": "No fees required.",
+      "total": "Total Estimated Fees:"
+    }
+  },
+  "assistant": {
+    "title": "Mission Guide",
+    "greeting": "Hi! I am your Mission Saudi guide. How can I assist you with your journey today?",
+    "placeholder": "Ask anything about Saudi..."
+  },
+  "missions": {
+    "start-new-job": {
+      "title": "Start or Switch to New Job",
+      "shortDescription": "Everything you need to legally and smoothly transition into your new role.",
+      "detailedDescription": "Navigate the complete process of starting a new job in Saudi Arabia, including contract authentication, medical insurance, and transferring sponsorship (if applicable).",
+      "checklist": {
+        "chk-1": {
+          "title": "Sign Offer Letter",
+          "description": "Review and sign the initial offer letter provided by the employer."
+        },
+        "chk-2": {
+          "title": "Accept Contract on Qiwa",
+          "description": "Log in to Qiwa platform and accept the formal digital contract."
+        },
+        "chk-3": {
+          "title": "Medical Examination",
+          "description": "Complete the required medical check-up at an approved center."
+        },
+        "chk-4": {
+          "title": "Wait for Sponsorship Transfer",
+          "description": "Employer will process the sponsorship transfer via Ministry of Human Resources."
+        }
+      },
+      "documents": {
+        "doc-1": {
+          "name": "Signed Employment Contract",
+          "description": "Digital copy of your signed contract from the Qiwa platform."
+        },
+        "doc-2": {
+          "name": "Passport Copy",
+          "description": "Clear copy of your valid passport."
+        },
+        "doc-3": {
+          "name": "Iqama Copy",
+          "description": "Valid residency permit."
+        }
+      },
+      "dependencies": {
+        "0": {
+          "name": "Valid Iqama"
+        }
+      },
+      "fees": {
+        "0": {
+          "name": "Sponsorship Transfer Fee"
+        },
+        "1": {
+          "name": "Contract Authentication"
+        }
+      }
+    },
+    "renew-iqama": {
+      "title": "Renew Iqama",
+      "shortDescription": "Step-by-step guide to renewing your residency permit.",
+      "detailedDescription": "Ensure your legal residency status by following this guide to renew your Iqama (Residency ID) before it expires.",
+      "checklist": {
+        "chk-5": {
+          "title": "Check Expiry Date",
+          "description": "Verify your current Iqama expiry date on Absher."
+        },
+        "chk-6": {
+          "title": "Renew Medical Insurance",
+          "description": "Ensure your employer has renewed your health insurance."
+        },
+        "chk-7": {
+          "title": "Pay Required Fees",
+          "description": "Pay the Iqama renewal fee and work permit fee via SADAD."
+        },
+        "chk-8": {
+          "title": "Employer Renews via Muqeem",
+          "description": "Wait for your employer to process the renewal through the Muqeem platform."
+        }
+      },
+      "documents": {
+        "doc-4": {
+          "name": "Valid Passport",
+          "description": "Passport must be valid for at least 6 months."
+        },
+        "doc-5": {
+          "name": "Medical Insurance",
+          "description": "Active medical insurance policy linked to the Council of Cooperative Health Insurance."
+        }
+      },
+      "dependencies": {},
+      "fees": {
+        "0": {
+          "name": "Iqama Issuance Fee (Expat)"
+        },
+        "1": {
+          "name": "Work Permit Fee"
+        }
+      }
+    },
+    "bring-family": {
+      "title": "Bring Family",
+      "shortDescription": "Apply for permanent family visas for your spouse and children.",
+      "detailedDescription": "Guide to applying for and securing family residency visas so your dependents can live with you in Saudi Arabia.",
+      "checklist": {
+        "chk-9": {
+          "title": "Attest Documents",
+          "description": "Attest marriage and degree certificates in home country."
+        },
+        "chk-10": {
+          "title": "Submit Application on Absher",
+          "description": "Apply for family visa through the Absher portal."
+        },
+        "chk-11": {
+          "title": "Pay Visa Fees",
+          "description": "Pay the 2000 SAR fee per dependent after approval."
+        },
+        "chk-12": {
+          "title": "Dependents Medical Test",
+          "description": "Dependents must complete medical tests in their home country."
+        },
+        "chk-13": {
+          "title": "Stamping Visa",
+          "description": "Submit passports to local Saudi Embassy or VFS for stamping."
+        }
+      },
+      "documents": {
+        "doc-6": {
+          "name": "Attested Marriage Certificate",
+          "description": "Must be attested by the Saudi Embassy in your home country."
+        },
+        "doc-7": {
+          "name": "Attested Degree",
+          "description": "Your educational degree attested by the Saudi Cultural Attach├⌐."
+        },
+        "doc-8": {
+          "name": "Dependents Passports",
+          "description": "Clear copies of passports for all dependents."
+        }
+      },
+      "dependencies": {
+        "0": {
+          "name": "Valid Iqama"
+        }
+      },
+      "fees": {
+        "0": {
+          "name": "Visa Fee per dependent"
+        }
+      }
+    },
+    "buy-vehicle": {
+      "title": "Buy Vehicle",
+      "shortDescription": "Process of purchasing and registering a new or used car.",
+      "detailedDescription": "Everything from finding a car to completing the transfer of ownership through Absher and securing insurance.",
+      "checklist": {
+        "chk-14": {
+          "title": "Agree on Price",
+          "description": "Finalize the vehicle price with the seller."
+        },
+        "chk-15": {
+          "title": "Vehicle Inspection (Fahas)",
+          "description": "Ensure the vehicle has a valid periodic inspection certificate."
+        },
+        "chk-16": {
+          "title": "Purchase Insurance",
+          "description": "Buy vehicle insurance under your Iqama number."
+        },
+        "chk-17": {
+          "title": "Transfer Ownership via Absher",
+          "description": "Use Absher or a specialized showroom to transfer ownership."
+        }
+      },
+      "documents": {
+        "doc-9": {
+          "name": "Valid Iqama",
+          "description": "Required for vehicle registration."
+        },
+        "doc-10": {
+          "name": "Valid Driving License",
+          "description": "Saudi driving license is mandatory."
+        },
+        "doc-11": {
+          "name": "Vehicle Insurance",
+          "description": "Must purchase insurance before transfer."
+        }
+      },
+      "dependencies": {
+        "0": {
+          "name": "Valid Driving License"
+        }
+      },
+      "fees": {
+        "0": {
+          "name": "Transfer of Ownership Fee"
+        },
+        "1": {
+          "name": "Vehicle Inspection (Fahas)"
+        }
+      }
+    },
+    "buy-investment-property": {
+      "title": "Purchase Investment Property",
+      "shortDescription": "Complete guide to buying residential or commercial real estate for citizens and expats.",
+      "detailedDescription": "Navigate the property purchasing process in Saudi Arabia, including checking permitted geographical zones for foreign ownership, transferring the title deed, and settling the Real Estate Transaction Tax (RETT) and REGA fees.",
+      "checklist": {
+        "chk-43": {
+          "title": "Verify Zone Eligibility",
+          "description": "Expats must use the Saudi Properties portal to ensure the chosen property falls within an approved geographical zone."
+        },
+        "chk-44": {
+          "title": "Set Up Local Bank Account",
+          "description": "Ensure you have an active Saudi bank account registered in your name to process the financial transfer."
+        },
+        "chk-45": {
+          "title": "Finalize Price and Agreement",
+          "description": "Negotiate the purchase price and sign the preliminary sales agreement with the seller or broker."
+        },
+        "chk-46": {
+          "title": "Pay RETT & REGA Fees",
+          "description": "Pay the mandatory 5% Real Estate Transaction Tax via ZATCA, plus the 2% REGA fee if you are an expat buying in restricted cities."
+        },
+        "chk-47": {
+          "title": "Transfer Title Deed",
+          "description": "Complete the official ownership transfer through the Real Estate Registry or Ministry of Justice (Najiz) portal."
+        }
+      },
+      "documents": {
+        "doc-27": {
+          "name": "National ID / Valid Iqama",
+          "description": "Active identification linked to your Absher account."
+        },
+        "doc-28": {
+          "name": "Saudi Bank Account",
+          "description": "A domestic bank account in the buyer's name (mandatory under new foreign ownership rules)."
+        },
+        "doc-29": {
+          "name": "Saudi Properties Approval",
+          "description": "Official approval for expats confirming the property is in a permitted geographical zone."
+        },
+        "doc-30": {
+          "name": "Electronic Title Deed",
+          "description": "The digital title deed of the target property for verification."
+        }
+      },
+      "dependencies": {},
+      "fees": {
+        "0": {
+          "name": "Real Estate Transaction Tax (RETT)"
+        },
+        "1": {
+          "name": "REGA Foreign Ownership Fee (Expats in designated zones)"
+        },
+        "2": {
+          "name": "Real Estate Office Commission"
+        }
+      }
+    },
+    "start-business": {
+      "title": "Start a Business",
+      "shortDescription": "Register your company and obtain all required commercial licenses.",
+      "detailedDescription": "Complete guide to establishing a business entity in Saudi Arabia ΓÇö from choosing a legal structure to obtaining your commercial registration (CR) and municipal license.",
+      "checklist": {
+        "chk-23": {
+          "title": "Choose Business Structure",
+          "description": "Decide between sole proprietorship, LLC, or branch office."
+        },
+        "chk-24": {
+          "title": "Reserve Trade Name",
+          "description": "Reserve your company name via the Ministry of Commerce portal."
+        },
+        "chk-25": {
+          "title": "Draft Articles of Association",
+          "description": "Prepare legal founding documents with a licensed attorney."
+        },
+        "chk-26": {
+          "title": "Obtain Commercial Registration",
+          "description": "Register online through the MC portal and pay the CR fee."
+        },
+        "chk-27": {
+          "title": "Subscribe to Chamber of Commerce",
+          "description": "Register with your local Chamber and pay annual subscription."
+        },
+        "chk-28": {
+          "title": "Obtain Municipal License",
+          "description": "Apply through the Balady platform for your business activity license."
+        }
+      },
+      "documents": {
+        "doc-13": {
+          "name": "National ID / Iqama",
+          "description": "Valid identification document for the business owner."
+        },
+        "doc-14": {
+          "name": "Lease Agreement (Ejar)",
+          "description": "Registered office lease contract via the Ejar platform."
+        },
+        "doc-15": {
+          "name": "Articles of Association",
+          "description": "Required for partnerships and LLC structures."
+        },
+        "doc-16": {
+          "name": "Investment License (MISA)",
+          "description": "Required for foreign investors via the Ministry of Investment."
+        }
+      },
+      "dependencies": {
+        "0": {
+          "name": "Registered Office Space"
+        }
+      },
+      "fees": {
+        "0": {
+          "name": "Commercial Registration (CR)"
+        },
+        "1": {
+          "name": "Chamber of Commerce Subscription"
+        },
+        "2": {
+          "name": "Municipal License"
+        }
+      }
+    },
+    "enroll-school": {
+      "title": "Enroll Child in School",
+      "shortDescription": "Register your children in public or private schools in Saudi Arabia.",
+      "detailedDescription": "Navigate the Noor system for public schools or direct enrollment for private/international schools. Covers age requirements, document attestation, and registration deadlines.",
+      "checklist": {
+        "chk-29": {
+          "title": "Research Schools",
+          "description": "Compare public, private, and international schools in your area."
+        },
+        "chk-30": {
+          "title": "Visit Shortlisted Schools",
+          "description": "Schedule visits and interview with admissions offices."
+        },
+        "chk-31": {
+          "title": "Register on Noor (Public)",
+          "description": "Create an account on the Noor system for public school enrollment."
+        },
+        "chk-32": {
+          "title": "Submit Application",
+          "description": "Submit the complete application with all required documents."
+        },
+        "chk-33": {
+          "title": "Pay Tuition Deposit",
+          "description": "Pay the required deposit to secure the enrollment spot."
+        }
+      },
+      "documents": {
+        "doc-17": {
+          "name": "Birth Certificate (Attested)",
+          "description": "Attested and translated birth certificate for each child."
+        },
+        "doc-18": {
+          "name": "Previous School Records",
+          "description": "Transcripts or report cards from the last school attended."
+        },
+        "doc-19": {
+          "name": "Vaccination Records",
+          "description": "Up-to-date immunization records as per MOH requirements."
+        },
+        "doc-20": {
+          "name": "Child Iqama",
+          "description": "Valid residency permit for the child."
+        }
+      },
+      "dependencies": {
+        "0": {
+          "name": "Family Visa Completed"
+        }
+      },
+      "fees": {
+        "0": {
+          "name": "Private School Tuition Deposit"
+        },
+        "1": {
+          "name": "Uniform & Materials"
+        }
+      }
+    },
+    "exit-reentry-visa": {
+      "title": "Exit & Re-entry Visa",
+      "shortDescription": "Apply for a visa to travel outside Saudi Arabia and return.",
+      "detailedDescription": "Process for obtaining a single or multiple exit/re-entry visa through Absher, including employer approval requirements and travel insurance.",
+      "checklist": {
+        "chk-34": {
+          "title": "Check Iqama Validity",
+          "description": "Ensure your Iqama will be valid during your planned travel and return dates."
+        },
+        "chk-35": {
+          "title": "Request via Absher",
+          "description": "Apply for the exit/re-entry visa through your Absher account."
+        },
+        "chk-36": {
+          "title": "Employer Approval",
+          "description": "Wait for your employer to approve the visa request on Muqeem."
+        },
+        "chk-37": {
+          "title": "Purchase Travel Insurance",
+          "description": "Buy travel insurance covering your destination and trip duration."
+        }
+      },
+      "documents": {
+        "doc-21": {
+          "name": "Valid Iqama",
+          "description": "Must have at least 60 days validity remaining."
+        },
+        "doc-22": {
+          "name": "Travel Insurance",
+          "description": "Required travel medical insurance for the trip duration."
+        }
+      },
+      "dependencies": {
+        "0": {
+          "name": "Valid Iqama"
+        }
+      },
+      "fees": {
+        "0": {
+          "name": "Single Exit/Re-entry (2 months)"
+        },
+        "1": {
+          "name": "Multiple Exit/Re-entry (6 months)"
+        }
+      }
+    },
+    "report-lost-passport": {
+      "title": "Report Lost Passport",
+      "shortDescription": "Emergency steps to report and replace a lost or stolen passport.",
+      "detailedDescription": "Immediate action guide for reporting a lost passport to Saudi police, notifying your embassy, and obtaining an emergency travel document or replacement passport.",
+      "checklist": {
+        "chk-38": {
+          "title": "File Police Report",
+          "description": "Go to the nearest police station and file a lost document report immediately."
+        },
+        "chk-39": {
+          "title": "Notify Your Embassy",
+          "description": "Contact your embassy or consulate to report the loss and begin replacement process."
+        },
+        "chk-40": {
+          "title": "Apply for Emergency Passport",
+          "description": "Submit the emergency passport application with required photos and police report."
+        },
+        "chk-41": {
+          "title": "Update Iqama Records",
+          "description": "Employer must update your passport details on Muqeem once you receive the new passport."
+        },
+        "chk-42": {
+          "title": "Update Absher Profile",
+          "description": "Ensure all government portals reflect your new passport number."
+        }
+      },
+      "documents": {
+        "doc-23": {
+          "name": "Police Report",
+          "description": "File a report at the nearest police station immediately."
+        },
+        "doc-24": {
+          "name": "Passport Photos",
+          "description": "Recent passport-size photographs (white background)."
+        },
+        "doc-25": {
+          "name": "Iqama Copy",
+          "description": "Copy of your Iqama or Iqama number for identity verification."
+        },
+        "doc-26": {
+          "name": "Embassy Application Form",
+          "description": "Complete the emergency passport application form from your embassy."
+        }
+      },
+      "dependencies": {},
+      "fees": {
+        "0": {
+          "name": "Police Report Fee"
+        },
+        "1": {
+          "name": "Emergency Passport (varies by country)"
+        },
+        "2": {
+          "name": "Iqama Re-issue Fee"
+        }
+      }
+    }
+  },
+  "categories": {
+    "Employment": "Employment",
+    "Residency": "Residency",
+    "Family": "Family",
+    "Transportation": "Transportation",
+    "Real Estate": "Real Estate",
+    "Business": "Business",
+    "Education": "Education",
+    "Travel": "Travel",
+    "Emergency": "Emergency"
+  }
+}

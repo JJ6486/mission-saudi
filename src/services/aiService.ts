@@ -1,4 +1,5 @@
 import { GoogleGenAI } from '@google/genai';
+import i18next from 'i18next';
 
 export interface ChatMessage {
   id: string;
@@ -42,11 +43,15 @@ export const aiService = {
         parts: [{ text: msg.content }]
       }));
 
+      // Dynamically add language instruction based on current i18n language
+      const currentLanguage = i18next.language === 'ar' ? 'Arabic' : 'English';
+      const languageInstruction = `\nCRITICAL: You MUST respond in ${currentLanguage}. Do not use any other language.`;
+
       const response = await ai.models.generateContent({
         model: 'gemini-3.1-flash-lite',
         contents,
         config: {
-          systemInstruction: SYSTEM_INSTRUCTION,
+          systemInstruction: SYSTEM_INSTRUCTION + languageInstruction,
           maxOutputTokens: 400,
         }
       });

@@ -11,6 +11,7 @@ import { Badge } from '../components/ui/badge';
 import { Checkbox } from '../components/ui/checkbox';
 import { Button } from '../components/ui/button';
 import { ArrowLeft, Clock, Banknote, FileText, CheckCircle2, ListChecks, FolderOpen } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 const EMPTY_ARRAY: string[] = [];
 
@@ -71,6 +72,8 @@ const ScoreBar: React.FC<{ label: string; value: number; maxValue: number; delay
 
 export const MissionDashboard: React.FC = () => {
   const { id } = useParams<{ id: string }>();
+  const { t, i18n } = useTranslation();
+  const isRtl = i18n.language === 'ar';
   const mission = mockMissions.find(m => m.id === id);
   const { state, toggleChecklist, toggleDocument, toggleDependency } = useMissionContext();
 
@@ -94,11 +97,11 @@ export const MissionDashboard: React.FC = () => {
         <div className="w-16 h-16 bg-muted rounded-2xl flex items-center justify-center mb-6">
           <FileText className="w-7 h-7 text-muted-foreground" />
         </div>
-        <h2 className="text-2xl font-bold text-foreground mb-2">Mission not found</h2>
+        <h2 className="text-2xl font-bold text-foreground mb-2">{t('dashboard.notFound')}</h2>
         <p className="text-muted-foreground mb-6">This mission doesn't exist or has been removed.</p>
         <Link to="/missions">
           <Button variant="outline" className="rounded-full gap-2">
-            <ArrowLeft className="w-4 h-4" /> Back to Library
+            <ArrowLeft className={`w-4 h-4 ${isRtl ? 'rotate-180' : ''}`} /> {t('dashboard.back')}
           </Button>
         </Link>
       </div>
@@ -121,7 +124,7 @@ export const MissionDashboard: React.FC = () => {
     >
       <div className="container mx-auto px-4 py-8 max-w-5xl">
         <Link to="/missions" className="inline-flex items-center text-sm text-muted-foreground hover:text-primary mb-6 transition-colors gap-2">
-          <ArrowLeft className="w-4 h-4" /> Back to Library
+          <ArrowLeft className={`w-4 h-4 ${isRtl ? 'rotate-180' : ''}`} /> {t('dashboard.back')}
         </Link>
 
         {/* Mission Summary Hero */}
@@ -137,16 +140,16 @@ export const MissionDashboard: React.FC = () => {
             </div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-3 mb-2">
-                <Badge variant="outline" className="rounded-full text-xs">{mission.category}</Badge>
+                <Badge variant="outline" className="rounded-full text-xs">{t(`categories.${mission.category}`, { defaultValue: mission.category })}</Badge>
                 <Badge
                   variant={mission.difficulty === 'Easy' ? 'default' : mission.difficulty === 'Medium' ? 'secondary' : 'destructive'}
                   className="rounded-full shadow-none font-normal"
                 >
-                  {mission.difficulty}
+                  {t(`library.difficulty.${mission.difficulty.toLowerCase()}`, { defaultValue: mission.difficulty })}
                 </Badge>
               </div>
-              <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-3">{mission.title}</h1>
-              <p className="text-lg text-muted-foreground mb-6">{mission.detailedDescription}</p>
+              <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-3">{t(`missions.${mission.id}.title`, { defaultValue: mission.title })}</h1>
+              <p className="text-lg text-muted-foreground mb-6">{t(`missions.${mission.id}.detailedDescription`, { defaultValue: mission.detailedDescription })}</p>
 
               {/* Quick stats row */}
               <div className="flex flex-wrap gap-6 text-sm">
@@ -186,10 +189,10 @@ export const MissionDashboard: React.FC = () => {
             <Card className="bg-surface border-border shadow-md overflow-hidden relative">
               <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent pointer-events-none" />
               <CardContent className="p-8 flex flex-col items-center text-center">
-                <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-6">Mission Progress</h3>
+                <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-6">{t('dashboard.missionReadiness')}</h3>
                 <CircularProgressIndicator value={scoreDetails.total} />
                 <p className="text-sm text-muted-foreground mt-6">
-                  {isCompleted ? "You're all set!" : "Follow the steps to complete your mission 100%"}
+                  {isCompleted ? t('dashboard.allSet') : t('dashboard.incomplete')}
                 </p>
               </CardContent>
             </Card>
@@ -197,12 +200,12 @@ export const MissionDashboard: React.FC = () => {
             {/* Score Breakdown */}
             <Card className="bg-surface border-border shadow-sm">
               <CardHeader className="pb-3">
-                <CardTitle className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Progress</CardTitle>
+                <CardTitle className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">{t('dashboard.scoreBreakdown')}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-5">
-                <ScoreBar label="Actions" value={scoreDetails.checklistScore} maxValue={50} delay={0.3} />
-                <ScoreBar label="Documents" value={scoreDetails.documentsScore} maxValue={30} delay={0.45} />
-                <ScoreBar label="Dependencies" value={scoreDetails.dependenciesScore} maxValue={20} delay={0.6} />
+                <ScoreBar label={t('dashboard.score.actions')} value={scoreDetails.checklistScore} maxValue={50} delay={0.3} />
+                <ScoreBar label={t('dashboard.score.documents')} value={scoreDetails.documentsScore} maxValue={30} delay={0.45} />
+                <ScoreBar label={t('dashboard.score.dependencies')} value={scoreDetails.dependenciesScore} maxValue={20} delay={0.6} />
               </CardContent>
             </Card>
           </motion.div>
@@ -217,12 +220,12 @@ export const MissionDashboard: React.FC = () => {
             <Tabs defaultValue="checklist" className="w-full">
               <div className="w-full overflow-x-auto no-scrollbar mb-6 border-b border-border">
                 <TabsList className="w-max min-w-full justify-start h-auto p-0 bg-transparent inline-flex">
-                  <TabsTrigger value="checklist" className="data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none px-4 sm:px-6 py-3 data-[state=active]:shadow-none bg-transparent whitespace-nowrap">Actions</TabsTrigger>
+                  <TabsTrigger value="checklist" className="data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none px-4 sm:px-6 py-3 data-[state=active]:shadow-none bg-transparent whitespace-nowrap">{t('dashboard.tabs.actions')}</TabsTrigger>
                   <TabsTrigger value="documents" className="data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none px-4 sm:px-6 py-3 data-[state=active]:shadow-none bg-transparent flex items-center gap-2 whitespace-nowrap">
-                    Documents <Badge variant="secondary" className="ml-1 rounded-full">{mission.documents.length}</Badge>
+                    {t('dashboard.tabs.documents')} <Badge variant="secondary" className="ms-1 rounded-full">{mission.documents.length}</Badge>
                   </TabsTrigger>
-                  <TabsTrigger value="dependencies" className="data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none px-4 sm:px-6 py-3 data-[state=active]:shadow-none bg-transparent whitespace-nowrap">Dependencies</TabsTrigger>
-                  <TabsTrigger value="fees" className="data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none px-4 sm:px-6 py-3 data-[state=active]:shadow-none bg-transparent whitespace-nowrap">Fees</TabsTrigger>
+                  <TabsTrigger value="dependencies" className="data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none px-4 sm:px-6 py-3 data-[state=active]:shadow-none bg-transparent whitespace-nowrap">{t('dashboard.tabs.dependencies')}</TabsTrigger>
+                  <TabsTrigger value="fees" className="data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none px-4 sm:px-6 py-3 data-[state=active]:shadow-none bg-transparent whitespace-nowrap">{t('dashboard.tabs.fees')}</TabsTrigger>
                 </TabsList>
               </div>
 
@@ -245,15 +248,15 @@ export const MissionDashboard: React.FC = () => {
                             onCheckedChange={() => toggleChecklist(mission.id, item.id)}
                             className="mt-1 w-5 h-5 rounded-md"
                           />
-                          <div className="ml-4 flex-1">
+                          <div className="ms-4 flex-1">
                             <label htmlFor={item.id} className={`text-base font-medium cursor-pointer transition-colors ${isChecked ? 'text-muted-foreground line-through' : 'text-foreground'}`}>
-                              {item.title}
+                              {t(`missions.${mission.id}.checklist.${item.id}.title`, { defaultValue: item.title })}
                             </label>
-                            <p className="text-sm text-muted-foreground mt-1">{item.description}</p>
+                            <p className="text-sm text-muted-foreground mt-1">{t(`missions.${mission.id}.checklist.${item.id}.description`, { defaultValue: item.description })}</p>
                           </div>
                           {item.estimatedTimeMinutes ? (
-                            <div className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded-md ml-4 whitespace-nowrap">
-                              ~{item.estimatedTimeMinutes} min
+                            <div className="text-xs text-muted-foreground bg-muted px-2 py-1 rounded-md ms-4 whitespace-nowrap">
+                              ~{item.estimatedTimeMinutes} {t('min', { defaultValue: 'min' })}
                             </div>
                           ) : null}
                         </motion.div>
@@ -261,7 +264,7 @@ export const MissionDashboard: React.FC = () => {
                     })}
                     {mission.checklist.length === 0 && (
                       <div className="p-8 text-center">
-                        <p className="text-muted-foreground">No checklist items for this mission.</p>
+                        <p className="text-muted-foreground">{t('dashboard.actions.noItems')}</p>
                       </div>
                     )}
                   </CardContent>
@@ -284,12 +287,12 @@ export const MissionDashboard: React.FC = () => {
                           onClick={() => toggleDocument(mission.id, doc.id)}
                         >
                           <CardContent className="p-6 flex items-start">
-                            <div className="mr-4 mt-1 text-primary">
+                            <div className="me-4 mt-1 text-primary">
                               {isChecked ? <CheckCircle2 className="w-6 h-6" /> : <FileText className="w-6 h-6 text-muted-foreground" />}
                             </div>
                             <div className="flex-1">
-                              <h3 className={`font-medium ${isChecked ? 'text-primary' : 'text-foreground'}`}>{doc.name}</h3>
-                              <p className="text-sm text-muted-foreground mt-1">{doc.description}</p>
+                              <h3 className={`font-medium ${isChecked ? 'text-primary' : 'text-foreground'}`}>{t(`missions.${mission.id}.documents.${doc.id}.name`, { defaultValue: doc.name })}</h3>
+                              <p className="text-sm text-muted-foreground mt-1">{t(`missions.${mission.id}.documents.${doc.id}.description`, { defaultValue: doc.description })}</p>
                               <Badge variant="outline" className="mt-3 text-xs">{doc.type}</Badge>
                             </div>
                           </CardContent>
@@ -299,7 +302,7 @@ export const MissionDashboard: React.FC = () => {
                   })}
                   {mission.documents.length === 0 && (
                     <div className="p-8 text-center">
-                      <p className="text-muted-foreground">No documents required for this mission.</p>
+                      <p className="text-muted-foreground">{t('dashboard.documents.noItems')}</p>
                     </div>
                   )}
                 </div>
@@ -319,14 +322,14 @@ export const MissionDashboard: React.FC = () => {
                         <Card className="border-border shadow-sm bg-surface">
                           <CardContent className="p-6 flex items-center justify-between">
                             <div>
-                              <h3 className="font-medium text-foreground">{dep.name}</h3>
+                              <h3 className="font-medium text-foreground">{t(`missions.${mission.id}.dependencies.${index}.name`, { defaultValue: dep.name })}</h3>
                               <Badge variant={dep.status === 'Required' ? 'destructive' : 'secondary'} className="mt-2 text-xs">{dep.status}</Badge>
                             </div>
                             <Button 
                               variant={isChecked ? "outline" : "default"}
                               onClick={() => toggleDependency(mission.id, dep.missionId)}
                             >
-                              {isChecked ? 'Mark Incomplete' : 'Mark Resolved'}
+                              {isChecked ? t('dashboard.dependencies.markIncomplete') : t('dashboard.dependencies.markResolved')}
                             </Button>
                           </CardContent>
                         </Card>
@@ -335,7 +338,7 @@ export const MissionDashboard: React.FC = () => {
                   })}
                   {mission.dependencies.length === 0 && (
                     <div className="p-8 text-center">
-                      <p className="text-muted-foreground">No prerequisite missions. You can start right away.</p>
+                      <p className="text-muted-foreground">{t('dashboard.dependencies.noItems')}</p>
                     </div>
                   )}
                 </div>
@@ -352,17 +355,17 @@ export const MissionDashboard: React.FC = () => {
                         transition={{ delay: index * 0.07, duration: 0.3 }}
                         className="flex justify-between items-center p-6 border-b border-border/50 last:border-0"
                       >
-                        <span className="font-medium text-foreground">{fee.name}</span>
+                        <span className="font-medium text-foreground">{t(`missions.${mission.id}.fees.${index}.name`, { defaultValue: fee.name })}</span>
                         <span className="font-semibold">{fee.amount} <span className="text-muted-foreground text-sm font-normal">{fee.currency}</span></span>
                       </motion.div>
                     ))}
                     {mission.fees.length > 0 && (
                       <div className="flex justify-between items-center p-6 bg-muted/30">
-                        <span className="font-semibold text-foreground">Estimated Total</span>
+                        <span className="font-semibold text-foreground">{t('dashboard.fees.total')}</span>
                         <span className="font-bold text-lg text-primary">{totalFees} <span className="text-sm font-normal text-muted-foreground">SAR</span></span>
                       </div>
                     )}
-                    {mission.fees.length === 0 && <p className="text-muted-foreground p-6">No fees applicable.</p>}
+                    {mission.fees.length === 0 && <p className="text-muted-foreground p-6">{t('dashboard.fees.noItems')}</p>}
                   </CardContent>
                 </Card>
               </TabsContent>

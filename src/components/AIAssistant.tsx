@@ -6,20 +6,35 @@ import { Input } from './ui/input';
 import { Button } from './ui/button';
 import { Send, Bot, User } from 'lucide-react';
 import { Avatar, AvatarFallback } from './ui/avatar';
+import { useTranslation } from 'react-i18next';
 
 export const AIAssistant: React.FC = () => {
   const { isAssistantOpen, closeAssistant } = useMissionContext();
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      id: 'init',
-      role: 'assistant',
-      content: 'Hi! I am your Mission Saudi guide. How can I assist you with your journey today?',
-      timestamp: new Date()
-    }
-  ]);
+  const { t, i18n } = useTranslation();
+  
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  // Set / update the greeting when language changes (or on mount)
+  useEffect(() => {
+    setMessages(prev => {
+      const greeting: ChatMessage = {
+        id: 'init',
+        role: 'assistant',
+        content: t('assistant.greeting'),
+        timestamp: new Date()
+      };
+      // Replace the existing greeting or prepend one
+      if (prev.length === 0 || prev[0].id !== 'init') {
+        return [greeting, ...prev];
+      }
+      const updated = [...prev];
+      updated[0] = { ...updated[0], content: t('assistant.greeting') };
+      return updated;
+    });
+  }, [t]);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -57,13 +72,15 @@ export const AIAssistant: React.FC = () => {
     }
   };
 
+  const isRtl = i18n.language === 'ar';
+
   return (
     <Sheet open={isAssistantOpen} onOpenChange={(open) => !open && closeAssistant()}>
-      <SheetContent side="right" className="w-full sm:max-w-md p-0 flex flex-col border-l border-border bg-background shadow-2xl overflow-hidden">
+      <SheetContent side={isRtl ? 'left' : 'right'} className="w-full sm:max-w-md p-0 flex flex-col border-s border-border bg-background shadow-2xl overflow-hidden">
         <SheetHeader className="shrink-0 p-4 border-b border-border bg-surface shadow-sm z-10">
           <SheetTitle className="flex items-center gap-2 text-primary font-semibold">
             <Bot className="w-5 h-5" />
-            Mission Guide
+            {t('assistant.title')}
           </SheetTitle>
         </SheetHeader>
         
@@ -83,8 +100,8 @@ export const AIAssistant: React.FC = () => {
                 
                 <div className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
                   msg.role === 'user' 
-                    ? 'bg-primary text-primary-foreground rounded-tr-sm shadow-md' 
-                    : 'bg-surface border border-border text-foreground rounded-tl-sm shadow-sm'
+                    ? `bg-primary text-primary-foreground ${isRtl ? 'rounded-tl-sm' : 'rounded-tr-sm'} shadow-md` 
+                    : `bg-surface border border-border text-foreground ${isRtl ? 'rounded-tr-sm' : 'rounded-tl-sm'} shadow-sm`
                 }`}>
                   {msg.content}
                 </div>
@@ -101,7 +118,7 @@ export const AIAssistant: React.FC = () => {
                 <Avatar className="w-8 h-8 shrink-0 bg-primary/10 text-primary">
                   <AvatarFallback><Bot size={16}/></AvatarFallback>
                 </Avatar>
-                <div className="bg-surface border border-border text-foreground rounded-2xl rounded-tl-sm px-4 py-2.5 shadow-sm flex items-center gap-1.5">
+                <div className={`bg-surface border border-border text-foreground rounded-2xl ${isRtl ? 'rounded-tr-sm' : 'rounded-tl-sm'} px-4 py-2.5 shadow-sm flex items-center gap-1.5`}>
                   <div className="w-1.5 h-1.5 bg-primary/50 rounded-full animate-bounce"></div>
                   <div className="w-1.5 h-1.5 bg-primary/50 rounded-full animate-bounce [animation-delay:75ms]"></div>
                   <div className="w-1.5 h-1.5 bg-primary/50 rounded-full animate-bounce [animation-delay:150ms]"></div>
@@ -122,14 +139,14 @@ export const AIAssistant: React.FC = () => {
             <Input 
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask anything about Saudi..."
+              placeholder={t('assistant.placeholder')}
               className="rounded-full bg-muted/50 border-border focus-visible:ring-primary shadow-inner"
             />
             <Button 
               type="submit" 
               size="icon" 
               disabled={!input.trim() || isLoading}
-              className="rounded-full shadow-md hover:shadow-lg transition-shadow shrink-0"
+              className={`rounded-full shadow-md hover:shadow-lg transition-shadow shrink-0 ${isRtl ? 'rotate-180' : ''}`}
             >
               <Send className="w-4 h-4" />
             </Button>
