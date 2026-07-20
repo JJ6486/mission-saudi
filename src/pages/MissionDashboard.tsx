@@ -122,7 +122,7 @@ export const MissionDashboard: React.FC = () => {
       exit={{ opacity: 0 }}
       transition={{ duration: 0.4 }}
     >
-      <div className="container mx-auto px-4 py-8 max-w-5xl">
+      <div className="container mx-auto px-4 pt-8 pb-24 max-w-5xl">
         <Link to="/missions" className="inline-flex items-center text-sm text-muted-foreground hover:text-primary mb-6 transition-colors gap-2">
           <ArrowLeft className={`w-4 h-4 ${isRtl ? 'rotate-180' : ''}`} /> {t('dashboard.back')}
         </Link>
@@ -372,6 +372,38 @@ export const MissionDashboard: React.FC = () => {
 
             </Tabs>
           </motion.div>
+        </div>
+        
+        {/* Actions Section */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2, duration: 0.5 }}
+          className="mt-8 flex justify-end"
+        >
+          <Button 
+            variant="outline" 
+            className="flex items-center gap-2 bg-surface hover:bg-muted"
+            onClick={async () => {
+              try {
+                // Dynamically import to avoid blocking initial load
+                const { generateMissionPdf } = await import('../utils/pdfGenerator');
+                await generateMissionPdf(mission, t, i18n.language);
+              } catch (err) {
+                console.error('Failed to generate PDF', err);
+                alert('Failed to generate PDF. Please try again.');
+              }
+            }}
+          >
+            <LucideIcons.Download className="w-4 h-4" />
+            {t('dashboard.downloadGuide', { defaultValue: 'Download Mission Guide' })}
+          </Button>
+        </motion.div>
+        
+        {/* Footer */}
+        <div className="mt-16 pt-8 border-t border-border/60 text-center">
+          <p className="text-muted-foreground font-medium text-sm">Mission Saudi</p>
+          <p className="text-muted-foreground/70 text-xs mt-1">Helping you navigate life in Saudi Arabia</p>
         </div>
       </div>
     </motion.div>

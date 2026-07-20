@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import * as LucideIcons from 'lucide-react';
@@ -12,22 +12,11 @@ import { useMissionContext } from '../context/MissionContext';
 import type { Mission, AIRecommendationResponse } from '../types';
 import { useTranslation } from 'react-i18next';
 
-const placeholders = [
-  'I got married and want to bring my family...',
-  'I just got hired by a new company...',
-  'I lost my passport and need help...',
-  'I want to start a business in Saudi...',
-  'My Iqama is about to expire...',
-  'I need to enroll my child in school...',
-];
+
 
 type ProcessingPhase = 'idle' | 'step1' | 'step2' | 'step3' | 'revealing' | 'done';
 
-const processingSteps = [
-  { key: 'step1', label: 'Understanding your situation...' },
-  { key: 'step2', label: 'Matching mission templates...' },
-  { key: 'step3', label: 'Preparing your personalized journey...' },
-];
+
 
 export const MissionGenerator: React.FC = () => {
   const { openAssistant } = useMissionContext();
@@ -38,7 +27,7 @@ export const MissionGenerator: React.FC = () => {
   const [phase, setPhase] = useState<ProcessingPhase>('idle');
   const [results, setResults] = useState<Mission[]>([]);
   const [aiAnalysis, setAiAnalysis] = useState<AIRecommendationResponse | null>(null);
-  const [placeholderIndex, setPlaceholderIndex] = useState(0);
+
 
   const processingSteps = [
     { key: 'step1', label: t('generator.analyzing') },
@@ -46,14 +35,7 @@ export const MissionGenerator: React.FC = () => {
     { key: 'step3', label: t('generator.finalizing') },
   ];
 
-  // Rotate placeholder text
-  useEffect(() => {
-    if (phase !== 'idle') return;
-    const interval = setInterval(() => {
-      setPlaceholderIndex(prev => (prev + 1) % placeholders.length);
-    }, 3500);
-    return () => clearInterval(interval);
-  }, [phase]);
+
 
   const handleGenerate = useCallback(async () => {
     if (!inputText.trim() || phase !== 'idle') return;

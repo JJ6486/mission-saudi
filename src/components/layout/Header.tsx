@@ -5,7 +5,7 @@ import { Button } from '../ui/button';
 import { useMissionContext } from '../../context/MissionContext';
 import missionSaudiLogo from '../../assets/logo_2.png';
 import { useTranslation } from 'react-i18next';
-import { Language } from '@google/genai';
+// import { Language } from '@google/genai';
 
 export const Header: React.FC = () => {
   const { openAssistant } = useMissionContext();
